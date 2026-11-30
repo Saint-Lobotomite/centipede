@@ -83,7 +83,7 @@ void Tick(Centipede_t *self) {
 	if (self->dying) { if (self->body.track_tick == 5) Destruct(self); }
 	else {
 
-		bool turning = self->body.position.y % 8 != 0; // Posicion negativa es siempre true porque -8 % 8 != 0
+		bool turning = self->body.position.y % 8 != 0;
 
 		if (!turning) {
 
@@ -114,7 +114,7 @@ void Tick(Centipede_t *self) {
 			UpdateTrack(self);
 		}
 			
-		if(self->body.position.y > -8)
+		if(self->body.position.y > 0)
 			self->body.position.x += self->speed * self->hdir;
 
 		if (self->body.position.y % 8 == 4) {
@@ -152,4 +152,69 @@ bool IsMushroomAhead(Centipede_t *self) {
 
 bool IsCreatureAhead(Centipede_t *self) {
 	return false;
+}
+
+void ClearCentipedes() {
+	for (uint8_t i = 0; i < kCentipede_registry_capacity; i++) {
+		Destruct( &kCentipede_registry[i] );
+	}
+}
+
+void SpreadCentipedes(uint8_t heads) {
+	ClearCentipedes();
+
+	heads = clamp(heads, 0, 12);
+
+	Centipede_t *centi;
+	Centipede_t *past = nullptr;
+
+	uint8_t i;
+	char roll = rand() % 2;
+
+	bool is_head = true;
+
+	for (i = 0; 
+		i < kCentipede_registry_capacity - heads; 
+		i++
+	) {
+		centi = &kCentipede_registry[i];
+		Construct(&centi);
+
+		centi->speed = 2; // Temp
+
+		centi->body.position = {
+			(16 - roll) * 8 
+			+ (is_head? centi->hdir * centi->speed : 0), // Simulamos el primer paso
+			is_head? centi->speed : 0
+		};
+
+		centi->hdir = roll == 0? -1 : 1;
+
+		centi->body.track_tick = i;
+		
+		UpdateTrack(centi);
+
+		if (!is_head) 
+			LinkTo(centi, past);
+		
+		is_head = false;
+		past = centi;
+	}
+
+
+	for (i = 0; i < heads; i++) {
+		centi = &kCentipede_registry[i];
+		Construct(&centi);
+
+		centi->hdir = rand() % 2 == 0? -1 : 1;
+
+		centi->body.position = {
+			(rand() % 30) * 8 + centi->hdir * 4,
+			4
+		};
+
+		centi->speed = 4;
+
+		UpdateTrack(centi);
+	}
 }

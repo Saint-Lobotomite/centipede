@@ -45,4 +45,9 @@ bool IsMushroomAhead(Centipede_t *self);
 bool IsCreatureAhead(Centipede_t *self);
 
 
+void ClearCentipedes();
+
+void SpreadCentipedes(uint8_t heads = 0);
+
+
 #endif // CENTIPEDE_HH

@@ -27,10 +27,13 @@ void UpdateStep() {
 
 
 void Start_Menu_Routine() {
+  ClearCentipedes();
   ClearMushrooms();
 
   kPlayer_registry[2] = {};
 	SwitchToPlayer(2); // 3
+
+  g_game.current_player->body.position = {0, 30*8};
 
   SpreadMushrooms();
 
@@ -59,11 +62,14 @@ void Menu_Routine() {
 
 
 void Start_Game_Routine(bool multiplayer) {
+  ClearCentipedes();
   ClearMushrooms();
  
   kPlayer_registry[0] = {};
   kPlayer_registry[1] = {};
 	SwitchToPlayer(0); // 1
+
+  g_game.current_player->active = false;
 
   g_game.tick = 0;
 
@@ -87,6 +93,8 @@ void Game_Routine() {
       ClearMushrooms();
 
       SpreadMushrooms();
+
+      g_game.current_player->active = true;
     }
 
   } else { // El resto del comportamiento
@@ -111,26 +119,29 @@ void Game_Routine() {
 
 unsigned int g_world_sub_tick = 60;
 void World_Subroutine() {
-  // si todos los centipedes estan muertos tick--
-  //    si tick = 0 round++ y spawn
-  
   bool centi_dead = true;
+  
   for (uint8_t i = 0; i < kCentipede_registry_capacity && centi_dead; i++) {
     if (kCentipede_registry[i].active) centi_dead = false;
   }
 
   if (centi_dead) {
     g_world_sub_tick--;
-
+    
     if (g_world_sub_tick == 0) {
       g_world_sub_tick = 60;
-      g_current_palette = (g_current_palette+1) % 14;
+      
+      SpreadCentipedes(g_game.current_player->rounds % 12);
 
-      // TODO
+      if (g_game.current_player->rounds != 0)
+        g_current_palette = (g_current_palette+1) % 14;
+      
+      g_game.current_player->rounds++;
     }
   };
 
   UpdateCritters();
+
 }
 
 // Lo que pasa cuando el jugador esta muerto
