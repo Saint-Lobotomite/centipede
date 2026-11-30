@@ -36,7 +36,7 @@ void PutCredits() {
 	}
 }
 
-void SwitchToPlayer(u1 i) {
+void SwitchToPlayer(uint8_t i) {
 	// TODO save player state
 
 	g_game.current_player_n = i;

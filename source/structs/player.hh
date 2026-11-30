@@ -10,10 +10,10 @@ struct Player_t {
   bool active = false;
   bool dying = false;
 
-  u1 lives = 0;
+  uint8_t lives = 0;
   
-  u1 score = 0;
-  u1 rounds = 0;
+  uint8_t score = 0;
+  uint8_t rounds = 0;
   
   bool shot_active = false;
   
@@ -26,10 +26,10 @@ struct Player_t {
     g_assets.player
   };
 
-  u1 field[30][30] = {0};
+  uint8_t field[30][30] = {0};
 };
 
-const u1 kPlayer_speed = 4;
+const uint8_t kPlayer_speed = 4;
 extern Player_t kPlayer_registry[3];
 
 void UpdateTrack(Player_t *self);

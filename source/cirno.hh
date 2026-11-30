@@ -1,10 +1,8 @@
 #ifndef CIRNO_PERFECT_MATH_HH
 #define CIRNO_PERFECT_MATH_HH 1
 
+#include <cstdint>
 #include <windows.h>
-
-#define u1 unsigned char
-
 
 int clamp(int x, int lower, int upper);
 int sign(int x);

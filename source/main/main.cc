@@ -51,6 +51,7 @@ int esat::main(int argc, char **argv) {
 		old = buddy;
 	}*/
 
+	PutNumber(g_highestscore, 12, 0);
 
 	PutNumber(0, 0, 0);
 	PutNumber(0, 24, 0);

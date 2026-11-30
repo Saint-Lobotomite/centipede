@@ -22,7 +22,7 @@ void PlaceInScoreboard(ScoreboardEntry_t entry) {
   unsigned int aux = 0;
   char caux = ' ';
 
-  for (u1 i = 0; i < 8; i++) {
+  for (uint8_t i = 0; i < 8; i++) {
     placed = &g_scoreboard[i];
 
     if (placed->score < entry.score) {
@@ -52,8 +52,10 @@ void Score(unsigned int n) {
   if (g_game.current_player_n != 2) {
     g_game.current_player->score += n;
 
-    if (g_game.current_player->score > g_highestscore)
+    if (g_game.current_player->score > g_highestscore) {
       g_highestscore = g_game.current_player->score;
+      PutNumber(g_highestscore, 12, 0);
+    }
 
     PutNumber(g_game.current_player->score, 
       g_game.current_player_n == 0 ? 0 : 24, 0);
@@ -65,7 +67,7 @@ void PutScoreboard() {
 
   ScoreboardEntry_t *entry;
 
-  for (u1 i = 0; i < 8; i++) {
+  for (uint8_t i = 0; i < 8; i++) {
     entry = &g_scoreboard[i];
 
     PutNumber(entry->score, 10, 3 + i);

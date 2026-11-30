@@ -5,7 +5,7 @@
 #include "structs/mask.hh"
 #include "structs/track.hh"
 
-extern u1 g_current_palette;
+extern uint8_t g_current_palette;
 
 enum CentipedeTrackDirection {
   kCentipedeTrack_Left,
@@ -46,6 +46,6 @@ extern Assets_t g_assets;
 void LoadAssets();
 void ReleaseAssets();
 
-void ReadPalette(u1 i, u1 out_RGBA[4]);
+void ReadPalette(uint8_t i, uint8_t out_RGBA[4]);
 
 #endif // LOADER_HH

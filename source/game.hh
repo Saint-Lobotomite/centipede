@@ -9,7 +9,7 @@ enum GameState {
 	kGameState_MultiPlayer
 };
 
-const u1 kTargetFps = 60;
+const uint8_t kTargetFps = 60;
 
 const unsigned int g_bonus_interval = 12000;
 
@@ -32,11 +32,11 @@ struct Game_t {
 
 	bool paused = false;
 
-	u1 credits = 0;
+	uint8_t credits = 0;
 
 	unsigned int tick = 0; // Tick del juego, no avanza si esta pausado
 
-	u1 current_player_n = 0;
+	uint8_t current_player_n = 0;
 	Player_t *current_player = nullptr;
 };
 
@@ -46,7 +46,7 @@ extern Game_t g_game;
 void PutMenu();
 void PutCredits();
 
-void SwitchToPlayer(u1 i);
+void SwitchToPlayer(uint8_t i);
 
 
 

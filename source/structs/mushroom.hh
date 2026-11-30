@@ -9,21 +9,21 @@ struct Mushroom_t {
   bool active = false;
 
   bool poisoned = false;
-  u1 health = 4;
+  uint8_t health = 4;
 
   Body_t body = {};
 };
 
 //const Vector2_t kMushroom_registry_size = {32, 30}; 
 
-extern u1 g_lower_mushroom_c; // Flea
+extern uint8_t g_lower_mushroom_c; // Flea
 extern Mushroom_t kMushroom_registry[32][30];
 
-bool IsValidMushroom(u1 x, u1 y);
+bool IsValidMushroom(uint8_t x, uint8_t y);
 Mushroom_t* GetMushroom(int x, int y);
 Mushroom_t* GetMushroom(Vector2_t pos);
 
-void Construct(Mushroom_t **self, u1 x, u1 y);
+void Construct(Mushroom_t **self, uint8_t x, uint8_t y);
 void Destruct(Mushroom_t *self);
 
 void UpdateTrack(Mushroom_t *self);

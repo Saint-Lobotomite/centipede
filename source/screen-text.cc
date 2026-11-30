@@ -16,7 +16,7 @@ char GetCharIndex(char c) {
   return -1; // No existe
 }
 
-void PutChar(char c, u1 x, u1 y) {
+void PutChar(char c, uint8_t x, uint8_t y) {
   c = GetCharIndex(c);
   if (c > -1 && IsValidMushroom(x, y)) {
     Mushroom_t *mush = &kMushroom_registry[x][y];
@@ -32,19 +32,19 @@ void PutChar(char c, u1 x, u1 y) {
 }
 
 
-void PutText(const char *txt, u1 x, u1 y) {
-  for (u1 i = 0; txt[i] != '\0'; i++) {
+void PutText(const char *txt, uint8_t x, uint8_t y) {
+  for (uint8_t i = 0; txt[i] != '\0'; i++) {
     PutChar(txt[i], x+i, y);
   }
 }
 
-void PutNumber(unsigned int n, u1 x, u1 y) {
+void PutNumber(unsigned int n, uint8_t x, uint8_t y) {
   n = clamp(n, 0, 999999);
   
   char txt[7] = {0};
   sprintf(txt, "%06d", n);
 
-  for (u1 i = 0; i < 4; i++) {
+  for (uint8_t i = 0; i < 4; i++) {
     if (txt[i] == '0') txt[i] = ' ';
     else i = 4;
   }
@@ -52,7 +52,7 @@ void PutNumber(unsigned int n, u1 x, u1 y) {
   PutText(&txt[0], x, y);
 }
 
-void PutTinyNumber(u1 n, u1 x, u1 y) {
+void PutTinyNumber(uint8_t n, uint8_t x, uint8_t y) {
   n = clamp(n, 0, 99);
 
   char txt[3] = {'0', '0', 0};

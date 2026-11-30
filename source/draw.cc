@@ -11,7 +11,7 @@ static bool ShouldPaint(Mask_t *mask,
   unsigned int x, unsigned y,
   unsigned char RGBA[4], bool ex_nihilo
 ) {
-    u1 i = ReadPair(mask, x,y);
+    uint8_t i = ReadPair(mask, x,y);
     if (!i) return false; // No hay pixel
 
     unsigned char new_RGBA[4];
@@ -37,11 +37,11 @@ static bool ShouldPaint(Mask_t *mask,
 void Draw(Body_t *self) {
 	Mask_t *mask = GetCurrentMask(self);
 
-	u1 RGBA[4] = {0};
+	uint8_t RGBA[4] = {0};
 	int ox = 0; // Origin x
 	int length = 0;
-  u1 color = 0; // Index en la paleta
-  u1 new_color = 0;
+  uint8_t color = 0; // Index en la paleta
+  uint8_t new_color = 0;
 
 	for (int y = 0; y < mask->size.y; y++) {
     ox = 0;

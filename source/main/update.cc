@@ -67,7 +67,7 @@ void Start_Game_Routine(bool multiplayer) {
 
   g_game.tick = 0;
 
-  g_game.GameState = 
+  g_game.state = 
     multiplayer? kGameState_MultiPlayer : kGameState_SinglePlayer;
 }
 
@@ -115,7 +115,7 @@ void World_Subroutine() {
   //    si tick = 0 round++ y spawn
   
   bool centi_dead = true;
-  for (u1 i = 0; i < kCentipede_registry_capacity && centi_dead; i++) {
+  for (uint8_t i = 0; i < kCentipede_registry_capacity && centi_dead; i++) {
     if (kCentipede_registry[i].active) centi_dead = false;
   }
 
@@ -144,7 +144,7 @@ void PlayerDead_Subroutine() {
 // Updates
 
 void UpdateCritters() {
-  u1 i; // Centinelas
+  uint8_t i; // Centinelas
 
   // Centipedes
   if (g_game.tick % 2 == 0) {

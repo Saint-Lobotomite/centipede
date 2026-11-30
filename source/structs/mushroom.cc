@@ -5,10 +5,10 @@
 
 #include "../loader.hh"
 
-u1 g_lower_mushroom_c = 0;
+uint8_t g_lower_mushroom_c = 0;
 Mushroom_t kMushroom_registry[32][30] = {{}};
 
-bool IsValidMushroom(u1 x, u1 y) {
+bool IsValidMushroom(uint8_t x, uint8_t y) {
   return (
     x >= 0 && y >= 0
     && x < kTileSize.x
@@ -29,7 +29,7 @@ Mushroom_t* GetMushroom(Vector2_t pos) {
 }
 
 
-void Construct(Mushroom_t **self, u1 x, u1 y) {
+void Construct(Mushroom_t **self, uint8_t x, uint8_t y) {
   if (
     IsValidMushroom(x, y)
     && !kMushroom_registry[x][y].active
@@ -93,10 +93,10 @@ void ClearMushrooms() {
 }
 
 void SpreadMushrooms() {
-	u1 col, row = 1;
+	uint8_t col, row = 1;
 	Mushroom_t *mush;
 
-	for (u1 c = 0; c < 46; c++) {
+	for (uint8_t c = 0; c < 46; c++) {
 		col = rand() % kTileSize.x;
 
 		Construct(&mush, col, row);

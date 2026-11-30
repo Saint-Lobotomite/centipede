@@ -37,7 +37,7 @@ void Tick(Player_t *self) {
 		} else {
 			// Check colisiones
 
-			u1 op = 0; while (op < 2 && self->shot_active) {
+			uint8_t op = 0; while (op < 2 && self->shot_active) {
 				switch(op) {
 					case 0: {
 						Mushroom_t *mush = GetMushroom(self->shot.position);
@@ -53,7 +53,7 @@ void Tick(Player_t *self) {
 						Centipede_t *centi;
 						Vector2_t pos = {0};
 
-						for (u1 i = 0; i < kCentipede_registry_capacity; i++) {
+						for (uint8_t i = 0; i < kCentipede_registry_capacity; i++) {
 							centi = &kCentipede_registry[i];
 
 							if (centi->active && !centi->dying) {

@@ -21,7 +21,7 @@ void FromFile(Mask_t *mask, const char *path, Vector2_t sub_position, Vector2_t 
     sprite = aux;
   }
 
-	u1 RGBA[4] = {0};
+	uint8_t RGBA[4] = {0};
 
 	int mx = esat::SpriteWidth(sprite);
 	int my = esat::SpriteHeight(sprite);
@@ -71,12 +71,12 @@ bool IsValidPosition(Mask_t *mask, int x, int y) {
 }
 
 
-u1 ReadPair(u1 word, u1 i) {
+uint8_t ReadPair(uint8_t word, uint8_t i) {
     return (word >> (i*2)) & 3;
 }
 
-void WritePair(u1 *word, u1 i, u1 v) {
-	u1 shift = i * 2;
+void WritePair(uint8_t *word, uint8_t i, uint8_t v) {
+	uint8_t shift = i * 2;
   
   *word = 
   (*word & ~(3 << shift)) // Limpiar
@@ -84,8 +84,8 @@ void WritePair(u1 *word, u1 i, u1 v) {
 }
 
 
-u1 ReadPair(Mask_t *mask, int x, int y) {
-    u1 i = GetIndex(mask, x, y);
+uint8_t ReadPair(Mask_t *mask, int x, int y) {
+    uint8_t i = GetIndex(mask, x, y);
 
     return ReadPair(
       mask->matrix[i / 4], 
@@ -93,8 +93,8 @@ u1 ReadPair(Mask_t *mask, int x, int y) {
     );
 }
 
-void WritePair(Mask_t *mask, int x, int y, u1 v) {
-    u1 i = GetIndex(mask, x, y);
+void WritePair(Mask_t *mask, int x, int y, uint8_t v) {
+    uint8_t i = GetIndex(mask, x, y);
 
     WritePair(
       &mask->matrix[i / 4], 

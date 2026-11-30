@@ -9,7 +9,7 @@
 #include "../structs/mushroom.hh"
 
 void RenderStep() {
-  u1 i, j; // Centinelas
+  uint8_t i, j; // Centinelas
 
   // Mushrooms
   Mushroom_t *mush_ptr;

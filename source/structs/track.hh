@@ -4,7 +4,7 @@
 #include "mask.hh"
 
 struct Track_t {
-  u1 length = 0;
+  uint8_t length = 0;
 
   Mask_t frame[38] = {0};
 };

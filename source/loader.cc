@@ -5,13 +5,13 @@
 #include "cirno.hh"
 
 
-extern u1 g_current_palette = 0;
+extern uint8_t g_current_palette = 0;
 
 Assets_t g_assets = {};
 
 void LoadAssets() {
   int i, j; // Iteradores
-  u1 length;
+  uint8_t length;
 
   g_assets.palette = esat::SpriteFromFile("../../assets/sprites/palette.png");
 
@@ -92,7 +92,7 @@ void LoadAssets() {
   }
 }
 
-void ReadPalette(u1 i, u1 out_RGBA[4]) {
+void ReadPalette(uint8_t i, uint8_t out_RGBA[4]) {
   esat::SpriteGetPixel(g_assets.palette, i, g_current_palette, out_RGBA);
 }
 

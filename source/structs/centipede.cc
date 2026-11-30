@@ -10,7 +10,7 @@ Centipede_t kCentipede_registry[kCentipede_registry_capacity] = {};
 
 
 void Construct(Centipede_t **self) {
-  for (u1 i = 0; i < kCentipede_registry_capacity; i++) {
+  for (uint8_t i = 0; i < kCentipede_registry_capacity; i++) {
     if (!kCentipede_registry[i].active) {
 			(*self) = &kCentipede_registry[i];
 			
@@ -53,10 +53,10 @@ void Dead(Centipede_t *self) {
 }
 
 void UpdateTrack(Centipede_t *self) {
-	u1 offset = self->heading == nullptr ? 0 : 8;
-	u1 mod = abs(self->body.position.y) % 8;
+	uint8_t offset = self->heading == nullptr ? 0 : 8;
+	uint8_t mod = abs(self->body.position.y) % 8;
 	
-	u1 track = self->hdir < 0 ? kCentipedeTrack_Left : kCentipedeTrack_Right;
+	uint8_t track = self->hdir < 0 ? kCentipedeTrack_Left : kCentipedeTrack_Right;
 
 	if (mod > 0) {
 		if (2 < mod && mod < 6 ) { // 3 - 5
