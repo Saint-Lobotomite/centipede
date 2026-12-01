@@ -2,9 +2,14 @@
 
 #include "screen-text.hh"
 #include "score.hh"
-#include "structs/player.hh"
+#include "loader.hh"
+
+#include "structs/mushroom.hh"
 
 unsigned int g_tick = 0;
+
+Body_t g_mushroom_mend;
+
 
 Game_t g_game = {
 	kGameState_SinglePlayer,
@@ -37,7 +42,9 @@ void PutCredits() {
 }
 
 void SwitchToPlayer(uint8_t i) {
-	// TODO save player state
+
+	SaveField(g_game.current_player); // El loading esta en update.cc
+	ClearMushrooms();
 
 	g_game.current_player_n = i;
 	g_game.current_player = &kPlayer_registry[i];
@@ -50,4 +57,37 @@ void SwitchToPlayer(uint8_t i) {
 	g_game.current_player->body.position = {
 		kWindowSize.x / 2, kPlayableBounds.y
 	};
+}
+
+
+void UpdateLivesCounter() {
+
+	if (g_game.current_player_n == 0) {
+		for (int i = 0; i < g_game.current_player->lives; i++) {
+			PutChar('P', 6+i, 0);
+		}
+	} else if (g_game.current_player_n == 1) {
+		for (int i = 5; i >= (6 - g_game.current_player->lives); i--) {
+			PutChar('P', 20+i, 0);
+		}
+	}
+
+}
+
+void TakeLife() {
+	if (g_game.current_player_n != 2) {
+		g_game.current_player->lives = 
+			clamp(g_game.current_player->lives--, 0, 6);
+
+		UpdateLivesCounter();
+	}
+}
+
+void GiveLife() {
+	if (g_game.current_player_n != 2) {
+		g_game.current_player->lives = 
+			clamp(g_game.current_player->lives++, 0, 6);
+
+		UpdateLivesCounter();
+	}
 }

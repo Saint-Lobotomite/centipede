@@ -40,4 +40,8 @@ void Shoot(Player_t *self);
 
 void Dead(Player_t *self);
 
+
+void SaveField(Player_t *self);
+void LoadField(Player_t *self);
+
 #endif // PLAYER_HH

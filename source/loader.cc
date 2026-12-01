@@ -90,6 +90,16 @@ void LoadAssets() {
       { i * 8, 0 }, { 8, 8 }
     );
   }
+
+  // Player Explosion
+  expl_track = &g_assets.player_explosion;
+  length = 8;
+  expl_track->length = length;
+  for (i = 0; i < length; i++) {
+    FromFile(&expl_track->frame[i], "../../assets/sprites/player-explosion.png",
+      { i * 16, 0 }, { 16, 8 }
+    );
+  }
 }
 
 void ReadPalette(uint8_t i, uint8_t out_RGBA[4]) {

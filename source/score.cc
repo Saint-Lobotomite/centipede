@@ -50,7 +50,12 @@ void PlaceInScoreboard(ScoreboardEntry_t entry) {
 
 void Score(unsigned int n) {
   if (g_game.current_player_n != 2) {
+    uint8_t old = g_game.current_player->score;
+
     g_game.current_player->score += n;
+
+    if (old % g_bonus_interval > g_game.current_player->score % g_bonus_interval)
+      GiveLife();
 
     if (g_game.current_player->score > g_highestscore) {
       g_highestscore = g_game.current_player->score;

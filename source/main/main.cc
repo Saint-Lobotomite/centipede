@@ -34,27 +34,17 @@ int esat::main(int argc, char **argv) {
 
 	LoadAssets();
 
-	/*
-	// testinggg
-	// Spawn centis
-	Centipede_t *buddy = nullptr;
-	Centipede_t *old = nullptr;
-	for (int i = 0; i < 12; i++) {
-		Construct(&buddy);
-		buddy->body.position = {16, -8};
-		buddy->hdir = 1;
-		buddy->speed = 2;
-		buddy->body.track_tick = i;
-		UpdateTrack(buddy);
-
-		if (old != nullptr) LinkTo(buddy, old);
-		old = buddy;
-	}*/
 
 	PutNumber(g_highestscore, 12, 0);
 
 	PutNumber(0, 0, 0);
-	PutNumber(0, 24, 0);
+	PutNumber(0, 26, 0);
+
+
+	g_mushroom_mend.position = Vector2_t{-8, -8};
+	g_mushroom_mend.track = g_assets.explosion;
+	g_mushroom_mend.track_tick = 5;
+
 
 	Start_Menu_Routine();
 

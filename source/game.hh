@@ -2,6 +2,7 @@
 #define GAME_HH 1
 
 #include "cirno.hh"
+#include "structs/body.hh"
 #include "structs/player.hh"
 
 enum GameState {
@@ -26,6 +27,7 @@ const Vector2_t kPlayableBounds = {
 };
 
 extern unsigned int g_tick; // Tick del programa
+extern Body_t g_mushroom_mend; // Efecto
 
 struct Game_t {
 	GameState state;
@@ -46,8 +48,12 @@ extern Game_t g_game;
 void PutMenu();
 void PutCredits();
 
-void SwitchToPlayer(uint8_t i);
+void UpdateLivesCounter();
 
+void TakeLife();
+void GiveLife();
+
+void SwitchToPlayer(uint8_t i);
 
 
 #endif // GAME_HH

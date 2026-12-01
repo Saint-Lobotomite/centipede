@@ -7,6 +7,7 @@
 #include <esat/input.h>
 
 #include "../game.hh"
+#include "../loader.hh"
 
 #include "../collision-handler.hh"
 #include "mushroom.hh"
@@ -17,6 +18,11 @@ Player_t kPlayer_registry[3] = {};
 
 void Dead(Player_t *self) {
 	self->dying = true;
+
+	self->body.position.x -= 4;
+
+	self->body.track_tick = 0;
+	self->body.track = g_assets.player_explosion;
 }
 
 void UpdateTrack(Player_t *self) {
@@ -37,47 +43,13 @@ void Tick(Player_t *self) {
 		} else {
 			// Check colisiones
 
-			uint8_t op = 0; while (op < 2 && self->shot_active) {
-				switch(op) {
-					case 0: {
-						Mushroom_t *mush = GetMushroom(self->shot.position);
+			Mushroom_t *mush = GetMushroom(self->shot.position);
 
-						if (mush) {
-							Damage(mush);
-							self->shot_active = false;
-							UpdateTrack(self);
-						}
-					}
-
-					case 1: {
-						Centipede_t *centi;
-						Vector2_t pos = {0};
-
-						for (uint8_t i = 0; i < kCentipede_registry_capacity; i++) {
-							centi = &kCentipede_registry[i];
-
-							if (centi->active && !centi->dying) {
-								pos = AABBOverlap(&self->shot, &centi->body);
-
-								if (pos.x > 0 && pos.y > 0) {
-									Dead(centi);
-									i = kCentipede_registry_capacity;
-									self->shot_active = false;
-									UpdateTrack(self);
-								}
-
-							}
-						}
-
-
-					}
-
-
-				}
-
-				op++;
+			if (mush) {
+				Damage(mush);
+				self->shot_active = false;
+				UpdateTrack(self);
 			}
-
 			
 		}
 	}

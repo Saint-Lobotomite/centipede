@@ -46,6 +46,18 @@ Vector2_t AABBOverlap(Body_t *A, Body_t *B) {
   };
 }
 
+bool IsOverlapping(Body_t *A, Body_t *B) {
+  Vector2_t sA = GetCurrentMask(A)->size;
+  Vector2_t sB = GetCurrentMask(B)->size;
+
+  return (
+    min(A->position.x + sA.x, B->position.x + sB.x) 
+    - max(A->position.x, B->position.x) > 0
+    && min(A->position.y + sA.y, B->position.y + sB.y) 
+    - max(A->position.y, B->position.y) > 0
+  );
+}
+
 bool IsMushroomBlocked(Player_t *A) {
   return (
     GetMushroom(A->body.position.x, A->body.position.y + 2)
@@ -53,4 +65,29 @@ bool IsMushroomBlocked(Player_t *A) {
 		|| GetMushroom(A->body.position.x, A->body.position.y + 9)
 		|| GetMushroom(A->body.position.x + 7, A->body.position.y + 9)
   );
+}
+
+
+bool ShotCollide(Player_t *A, Centipede_t *B) {
+	if (IsOverlapping(&A->shot, &B->body)) {
+
+		Dead(B);
+
+		A->shot_active = false;
+		UpdateTrack(A);
+
+		return true;
+	}
+	return false;
+}
+
+bool Collide(Player_t *A, Centipede_t *B) {
+	if (IsOverlapping(&A->body, &B->body)) {
+
+		Dead(A);
+		Destruct(B);
+
+		return true;
+	}
+	return false;
 }

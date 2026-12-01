@@ -93,7 +93,8 @@ void Tick(Centipede_t *self) {
 				turning = self->body.position.y == 0 
 				|| self->poisoned 
 				|| IsEdgeAhead(self) 
-				|| IsMushroomAhead(self);
+				|| IsMushroomAhead(self)
+				|| IsCreatureAhead(self);
 			}
 
 			if (turning) { // Elegimos la direccion vertical
@@ -155,18 +156,30 @@ bool IsMushroomAhead(Centipede_t *self) {
 
 bool IsCreatureAhead(Centipede_t *self) {
 	uint8_t i; // Centinela
+	uint8_t overlap;
+
+	bool ret = false;
+
+	Vector2_t bounds = {self->body.position.x + 4 - (self->hdir < 0 ? 1 : 0) * 8, 0};
+	bounds.y = bounds.x + 8;
 
 	Centipede_t *centi;
 	
-	for (i = 0; i < kCentipede_registry_capacity; i++) {
+	for (i = 0; i < kCentipede_registry_capacity && !ret; i++) {
 		centi = &kCentipede_registry[i];
 
-		if (centi != self) {
+		if (
+			centi != self
+			&& centi->body.position.y == self->body.position.y
+		) {
 
-			
+			if (bounds.x <= centi->body.position.x && centi->body.position.x <= bounds.y)
+				ret = true;
 
 		}
 	}
+
+	return ret;
 }
 
 void ClearCentipedes() {

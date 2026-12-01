@@ -39,6 +39,7 @@ struct Assets_t {
   Track_t mushroom[2];
   
   Track_t explosion;
+  Track_t player_explosion;
 };
 
 extern Assets_t g_assets;

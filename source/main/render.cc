@@ -8,16 +8,19 @@
 #include "../structs/centipede.hh"
 #include "../structs/mushroom.hh"
 
+uint8_t kBlack_RGBA[4] = {0, 0, 0, 0};
+
 void RenderStep() {
   uint8_t i, j; // Centinelas
-
-  // Mushrooms
+  
+  // Mushrooms, excluding headers
   Mushroom_t *mush_ptr;
-  for (j = 0; j < 30; j++) {
+  for (j = 1; j < 30; j++) {
     for (i = 0; i < 32; i++) {
       mush_ptr = &kMushroom_registry[i][j];
 
-      if (mush_ptr->active) Draw(&mush_ptr->body);
+      if (mush_ptr->active) 
+        Draw(&mush_ptr->body);
     }
   } 
 
@@ -37,4 +40,17 @@ void RenderStep() {
 			Draw(&g_game.current_player->body);
 		}
 	}
+
+
+  DrawRectangle({0,0}, {32*8, 8}, kBlack_RGBA);
+
+  // Headers
+  for (i = 0; i < 30; i++) {
+    mush_ptr = &kMushroom_registry[i][j];
+
+    if (mush_ptr->active) 
+      Draw(&mush_ptr->body);
+  }
+
+  Draw(&g_mushroom_mend);
 }

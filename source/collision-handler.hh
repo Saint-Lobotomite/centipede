@@ -14,10 +14,11 @@ bool BoundaryClamp(Body_t *self);
 bool BoundaryClamp(Vector2_t *pos, Vector2_t size = { 8, 8 });
 
 Vector2_t AABBOverlap(Body_t *A, Body_t *B);
+bool IsOverlapping(Body_t *A, Body_t *B);
 
 bool IsMushroomBlocked(Player_t *A);
 
-bool Collide(Body_t **A, Centipede_t *B); // Disparo
+bool ShotCollide(Player_t *A, Centipede_t *B);
 bool Collide(Player_t *A, Centipede_t *B);
 
 #endif // COLLISION_HANDLER_HH

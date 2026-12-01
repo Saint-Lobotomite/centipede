@@ -5,6 +5,7 @@
 
 #include "../game.hh"
 #include "../screen-text.hh"
+#include "../collision-handler.hh"
 
 #include "../structs/mushroom.hh"
 #include "../structs/centipede.hh"
@@ -54,8 +55,11 @@ void Menu_Routine() {
   if (esat::IsKeyDown('C'))
     PutCredits();
 
-  if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter) && g_game.credits > 0)
-    Start_Game_Routine(false);
+  if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter) && g_game.credits > 0) {
+      Start_Game_Routine(g_game.credits > 2);
+      g_game.credits = max(g_game.credits - 2, 0);
+  }
+    
     // enter
 }
 
@@ -67,6 +71,14 @@ void Start_Game_Routine(bool multiplayer) {
  
   kPlayer_registry[0] = {};
   kPlayer_registry[1] = {};
+
+  kPlayer_registry[0].lives = 2;
+  kPlayer_registry[1].lives = 2;
+
+  // Generar fields para los dos jugadores
+
+
+
 	SwitchToPlayer(0); // 1
 
   g_game.current_player->active = false;
@@ -80,6 +92,10 @@ void Start_Game_Routine(bool multiplayer) {
 
 void Game_Routine() {
 
+  // Por si acaso
+  g_mushroom_mend.position = {-8, -8};
+  g_mushroom_mend.track_tick = 5;
+
   if (g_game.tick <= 150) { // Anuncia el jugador
 
     if (g_game.tick == 1) {
@@ -92,7 +108,8 @@ void Game_Routine() {
     if (g_game.tick == 150) { // 2.5 segs
       ClearMushrooms();
 
-      SpreadMushrooms();
+      LoadField(g_game.current_player);
+      UpdateLivesCounter();
 
       g_game.current_player->active = true;
     }
@@ -148,7 +165,77 @@ void World_Subroutine() {
 // Cambia el jugador
 unsigned int g_playerdead_sub_tick = 0;
 void PlayerDead_Subroutine() {
-  Shoot(g_game.current_player);
+  if (g_playerdead_sub_tick < 8*4)
+    g_game.current_player->body.track_tick = g_playerdead_sub_tick/4;
+
+  if (g_playerdead_sub_tick == 8*4)
+    g_game.current_player->active = false;
+
+  if (g_playerdead_sub_tick > 8*4) { // Reparar setas
+
+    if (g_mushroom_mend.track_tick == 5) { // Fin del la animacion
+
+      bool affected = false;
+      Mushroom_t *mush_ptr;
+
+      for (uint8_t i = 0; i < kTileSize.x && !affected; i++) {
+        for (int j = kTileSize.y - 2; j >= 0 && !affected; j--) {
+          mush_ptr = &kMushroom_registry[i][j];
+
+          if (
+            mush_ptr->active
+            && (mush_ptr->poisoned || mush_ptr->health < 4)
+          ) {
+
+            g_mushroom_mend.track_tick = 0;
+            g_mushroom_mend.position = mush_ptr->body.position;
+
+            mush_ptr->health = 4;
+            mush_ptr->poisoned = false;
+            UpdateTrack(mush_ptr);
+
+            affected = true;
+
+          }
+          
+        }
+      }
+
+      if (!affected) { // Respawn
+        g_mushroom_mend.position = {-8, -8};
+
+        ClearCentipedes();
+        SpreadCentipedes((g_game.current_player->rounds - 1) % 12);
+        
+        TakeLife();
+
+        g_game.current_player->dying = false;
+
+        g_game.current_player->body.track = g_assets.player;
+        g_game.current_player->body.track_tick = 0;
+
+        if (g_game.state = kGameState_MultiPlayer) {
+
+          SwitchToPlayer(!g_game.current_player_n);
+          g_game.tick = 0;
+
+        } else {
+          g_game.current_player->active = true;
+        }
+
+        g_playerdead_sub_tick = 0;
+      }
+
+
+    } else { // Animacion en marcha
+      if (g_playerdead_sub_tick % 2 == 0)
+        g_mushroom_mend.track_tick++;
+    }
+
+
+  }
+
+  g_playerdead_sub_tick++;
 }
 
 
@@ -157,15 +244,30 @@ void PlayerDead_Subroutine() {
 void UpdateCritters() {
   uint8_t i; // Centinelas
 
+  
   // Centipedes
-  if (g_game.tick % 2 == 0) {
-    Centipede_t *centi_ptr;
-    for (i = 0; i < kCentipede_registry_capacity; i++) {
-      centi_ptr = &kCentipede_registry[i];
+  Centipede_t *centi_ptr;
+  
 
-      if (centi_ptr->active && !centi_ptr->tailing) Tick(centi_ptr);
+  for (i = 0; i < kCentipede_registry_capacity; i++) {
+    centi_ptr = &kCentipede_registry[i];
+
+    if (centi_ptr->active) {
+      if (!centi_ptr->dying && g_game.current_player->shot_active)
+        ShotCollide(g_game.current_player, centi_ptr);
+
+      if (!centi_ptr->dying)
+      Collide(g_game.current_player, centi_ptr);
+
+      if (g_game.tick % 2 == 0
+        && !centi_ptr->tailing)
+        Tick(centi_ptr);
     }
   }
+
+
+
+
 }
 
 
@@ -177,5 +279,5 @@ void UpdateInput() {
 
 // Autoplay del menu
 void UpdateAutoPlay() {
-
+  Shoot(g_game.current_player);
 }
