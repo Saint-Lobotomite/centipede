@@ -90,7 +90,10 @@ void Tick(Centipede_t *self) {
 			if (self->heading) {
 				turning = abs(self->heading->body.position.y - self->body.position.y) >= 8;
 			} else {
-				turning = self->poisoned || IsEdgeAhead(self) || IsMushroomAhead(self); // o hay seta o hay otro centipede
+				turning = self->body.position.y == 0 
+				|| self->poisoned 
+				|| IsEdgeAhead(self) 
+				|| IsMushroomAhead(self);
 			}
 
 			if (turning) { // Elegimos la direccion vertical
@@ -151,7 +154,19 @@ bool IsMushroomAhead(Centipede_t *self) {
 }
 
 bool IsCreatureAhead(Centipede_t *self) {
-	return false;
+	uint8_t i; // Centinela
+
+	Centipede_t *centi;
+	
+	for (i = 0; i < kCentipede_registry_capacity; i++) {
+		centi = &kCentipede_registry[i];
+
+		if (centi != self) {
+
+			
+
+		}
+	}
 }
 
 void ClearCentipedes() {
@@ -183,9 +198,8 @@ void SpreadCentipedes(uint8_t heads) {
 		centi->speed = 2; // Temp
 
 		centi->body.position = {
-			(16 - roll) * 8 
-			+ (is_head? centi->hdir * centi->speed : 0), // Simulamos el primer paso
-			is_head? centi->speed : 0
+			(16 - roll) * 8,
+			0
 		};
 
 		centi->hdir = roll == 0? -1 : 1;
