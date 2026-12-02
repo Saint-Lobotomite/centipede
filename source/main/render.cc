@@ -15,8 +15,8 @@ void RenderStep() {
   
   // Mushrooms, excluding headers
   Mushroom_t *mush_ptr;
-  for (j = 1; j < 30; j++) {
-    for (i = 0; i < 32; i++) {
+  for (j = 1; j < kTileSize.y; j++) {
+    for (i = 0; i < kTileSize.x; i++) {
       mush_ptr = &kMushroom_registry[i][j];
 
       if (mush_ptr->active) 
@@ -36,17 +36,19 @@ void RenderStep() {
   // Player
 	if (g_game.current_player != nullptr) {
   	if (g_game.current_player->active) {
-			if (g_game.current_player->shot_active) Draw(&g_game.current_player->shot);
+			if (g_game.current_player->shot_active) 
+        Draw(&g_game.current_player->shot);
+
 			Draw(&g_game.current_player->body);
 		}
 	}
 
 
-  DrawRectangle({0,0}, {32*8, 8}, kBlack_RGBA);
+  DrawRectangle({0,0}, {kWindowSize.x, 8}, kBlack_RGBA);
 
   // Headers
-  for (i = 0; i < 30; i++) {
-    mush_ptr = &kMushroom_registry[i][j];
+  for (i = 0; i < kTileSize.x; i++) {
+    mush_ptr = &kMushroom_registry[i][0];
 
     if (mush_ptr->active) 
       Draw(&mush_ptr->body);

@@ -16,7 +16,7 @@ const unsigned int g_bonus_interval = 12000;
 
 const int kPixelScale = 3;
 
-const Vector2_t kTileSize = {32, 30};
+const Vector2_t kTileSize = {30, 32};
 const Vector2_t kWindowSize = {
 	kTileSize.x * 8, 
 	kTileSize.y * 8

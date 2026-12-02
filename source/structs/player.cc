@@ -116,3 +116,64 @@ void Shoot(Player_t *self) {
 		UpdateTrack(self);
 	}
 }
+
+
+
+void SaveField(Player_t *self) {
+	uint8_t j, i; // Centinelas
+	
+	uint8_t *word;
+	uint8_t selector;
+	uint32_t index;
+
+	// memset: ya me olvidaron estos cabrones
+	for (j = 0; j < kTileSize.y - 2; j++) {
+		for (i = 0; i < kTileSize.x; i++) {
+			index = j * 30 + i;
+			self->field[index/8] = 0;
+		}
+	}
+
+	// j = 0 son los score
+	// j = kTileSize-1 es espacio reservado del jugador y el copyright 
+	for (j = 1; j < kTileSize.y - 1; j++) {
+		for (i = 0; i < kTileSize.x; i++) {
+
+			if (kMushroom_registry[i][j].active) { // Necesariamente existe
+				index = (j-1) * 30 + i;
+
+				word = &self->field[index/8];
+
+				selector = 1 << (index%8);
+
+				(*word) |= selector;
+			}
+
+		}
+	}
+}
+
+void LoadField(Player_t *self) {
+	ClearMushrooms();
+
+	uint8_t j, i; // Centinelas
+	
+	uint8_t *word;
+	uint8_t selector;
+	uint32_t index;
+
+	Mushroom_t *dummy;
+ 
+	for (j = 0; j < kTileSize.y - 2; j++) {
+		for (i = 0; i < kTileSize.x; i++) {
+			index = j * 30 + i;
+
+			word = &self->field[index/8];
+			
+			selector = 1 << (index%8);
+
+			if ((*word) & selector)
+				Construct(&dummy, i, j+1);
+		}
+	}
+}

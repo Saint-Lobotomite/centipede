@@ -155,27 +155,31 @@ bool IsMushroomAhead(Centipede_t *self) {
 }
 
 bool IsCreatureAhead(Centipede_t *self) {
-	uint8_t i; // Centinela
-	uint8_t overlap;
-
 	bool ret = false;
 
-	Vector2_t bounds = {self->body.position.x + 4 - (self->hdir < 0 ? 1 : 0) * 8, 0};
-	bounds.y = bounds.x + 8;
+	Centipede_t *other;
 
-	Centipede_t *centi;
+	int dist;
+	uint8_t lo;
 	
-	for (i = 0; i < kCentipede_registry_capacity && !ret; i++) {
-		centi = &kCentipede_registry[i];
+	// Solo se utilizan los cuerpos en comparacion asi que para expandir loopea a traves de todos los cuerpos para reutilizar el cuerpo del loop
+
+	for (uint8_t i = 0; i < kCentipede_registry_capacity && !ret; i++) {
+		other = &kCentipede_registry[i];
 
 		if (
-			centi != self
-			&& centi->body.position.y == self->body.position.y
+			other != self 
+			&& other->active 
+			&& other->body.position.y == self->body.position.y
 		) {
 
-			if (bounds.x <= centi->body.position.x && centi->body.position.x <= bounds.y)
-				ret = true;
+			// Distancia, si esta delante es positivo, si esta detras es negativo
+			dist = (other->body.position.x - self->body.position.x) * self->hdir;
 
+			// Moviendose hacia la izquierda (hdir < 0) es 1-12 px
+			// Moviendose hacia la derecha 	 (hdir > 0) es 1-11 px
+			lo = (self->hdir < 0)? 1 : 0;
+			ret = (dist >= lo && dist <= lo + 11);
 		}
 	}
 
@@ -199,8 +203,6 @@ void SpreadCentipedes(uint8_t heads) {
 	uint8_t i;
 	char roll = rand() % 2;
 
-	bool is_head = true;
-
 	for (i = 0; 
 		i < kCentipede_registry_capacity - heads; 
 		i++
@@ -211,7 +213,7 @@ void SpreadCentipedes(uint8_t heads) {
 		centi->speed = 2; // Temp
 
 		centi->body.position = {
-			(16 - roll) * 8,
+			(15 - roll) * 8,
 			0
 		};
 
@@ -221,10 +223,9 @@ void SpreadCentipedes(uint8_t heads) {
 		
 		UpdateTrack(centi);
 
-		if (!is_head) 
+		if (past != nullptr) 
 			LinkTo(centi, past);
 		
-		is_head = false;
 		past = centi;
 	}
 
@@ -236,7 +237,7 @@ void SpreadCentipedes(uint8_t heads) {
 		centi->hdir = rand() % 2 == 0? -1 : 1;
 
 		centi->body.position = {
-			(rand() % 30) * 8 + centi->hdir * 4,
+			(rand() % kTileSize.x) * 8 + centi->hdir * 4,
 			4
 		};
 

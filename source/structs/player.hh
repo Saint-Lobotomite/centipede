@@ -26,7 +26,7 @@ struct Player_t {
     g_assets.player
   };
 
-  uint8_t field[30][30] = {0};
+  uint8_t field[113] = {0}; // 30 * 30 /8
 };
 
 const uint8_t kPlayer_speed = 4;

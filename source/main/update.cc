@@ -34,7 +34,7 @@ void Start_Menu_Routine() {
   kPlayer_registry[2] = {};
 	SwitchToPlayer(2); // 3
 
-  g_game.current_player->body.position = {0, 30*8};
+  g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
   SpreadMushrooms();
 

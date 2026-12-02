@@ -29,7 +29,7 @@ void PutMenu() {
 	PutText("bonus every", 7, 14);
 	PutNumber(g_bonus_interval, 18, 14);
 
-	PutText("C1980 atari", 9, 29);
+	PutText("C1980 atari", 9, kTileSize.y-1);
 
 	PutCredits();
 }
