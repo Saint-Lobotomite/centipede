@@ -1,11 +1,14 @@
 #include <esat/input.h>
 
+#include <stdio.h>
+
 #include "update.hh"
 #include "../loader.hh"
 
 #include "../game.hh"
 #include "../screen-text.hh"
 #include "../collision-handler.hh"
+#include "../score.hh"
 
 #include "../structs/mushroom.hh"
 #include "../structs/centipede.hh"
@@ -16,9 +19,8 @@ void UpdateStep() {
   g_tick++;
   g_game.tick++;
 
-  // test
   if (esat::IsKeyDown('C')) g_game.credits++;
-  if (esat::IsKeyDown('K')) g_current_palette = (g_current_palette+1) % 14;
+  //if (esat::IsKeyDown('K')) g_current_palette = (g_current_palette+1) % 14;
 
   if (g_game.current_player_n == 2)
     Menu_Routine();
@@ -28,17 +30,26 @@ void UpdateStep() {
 
 
 void Start_Menu_Routine() {
+  g_playerdead_sub_tick = 0;
+  g_game.state = kGameState_SinglePlayer;
+
   ClearCentipedes();
   ClearMushrooms();
 
   kPlayer_registry[2] = {};
+
 	SwitchToPlayer(2); // 3
+
+  GenerateField(g_game.current_player);
+  LoadField(g_game.current_player);
+
+  SpreadCentipedes(g_game.current_player->rounds % 12);
 
   g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
-  SpreadMushrooms();
-
   PutMenu();
+
+  PutNumber(g_highestscore, 12, 0);
 }
 
 void Menu_Routine() {
@@ -55,17 +66,23 @@ void Menu_Routine() {
   if (esat::IsKeyDown('C'))
     PutCredits();
 
-  if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter) && g_game.credits > 0) {
-      Start_Game_Routine(g_game.credits > 2);
-      g_game.credits = max(g_game.credits - 2, 0);
+  if (esat::IsKeyDown('1') && g_game.credits >= 1) {
+    Start_Game_Routine(false);
+    g_game.credits--;
+  } else if (esat::IsKeyDown('2') && g_game.credits >= 2) {
+    Start_Game_Routine(true);
+    g_game.credits -= 2;
   }
-    
-    // enter
 }
 
 
 
 void Start_Game_Routine(bool multiplayer) {
+  // Por si acaso
+  g_playerdead_sub_tick = 0;
+  g_mushroom_mend.position = {-8, -8};
+  g_mushroom_mend.track_tick = 5;
+
   ClearCentipedes();
   ClearMushrooms();
  
@@ -75,11 +92,12 @@ void Start_Game_Routine(bool multiplayer) {
   kPlayer_registry[0].lives = 2;
   kPlayer_registry[1].lives = 2;
 
-  // Generar fields para los dos jugadores
+	SwitchToPlayer(0); // jugador 1
 
+  GenerateField(&kPlayer_registry[0]);
+  GenerateField(&kPlayer_registry[1]);
 
-
-	SwitchToPlayer(0); // 1
+  SpreadCentipedes(0);
 
   g_game.current_player->active = false;
 
@@ -91,11 +109,6 @@ void Start_Game_Routine(bool multiplayer) {
 
 
 void Game_Routine() {
-
-  // Por si acaso
-  g_mushroom_mend.position = {-8, -8};
-  g_mushroom_mend.track_tick = 5;
-
   if (g_game.tick <= 150) { // Anuncia el jugador
 
     if (g_game.tick == 1) {
@@ -106,8 +119,6 @@ void Game_Routine() {
     }
     
     if (g_game.tick == 150) { // 2.5 segs
-      ClearMushrooms();
-
       LoadField(g_game.current_player);
       UpdateLivesCounter();
 
@@ -147,13 +158,12 @@ void World_Subroutine() {
     
     if (g_world_sub_tick == 0) {
       g_world_sub_tick = 60;
-      
+
+      g_game.current_player->rounds++;
+
       SpreadCentipedes(g_game.current_player->rounds % 12);
 
-      if (g_game.current_player->rounds != 0)
-        g_current_palette = (g_current_palette+1) % 14;
-      
-      g_game.current_player->rounds++;
+      g_current_palette = (g_current_palette+1) % 14;
     }
   };
 
@@ -171,7 +181,7 @@ void PlayerDead_Subroutine() {
   if (g_playerdead_sub_tick == 8*4)
     g_game.current_player->active = false;
 
-  if (g_playerdead_sub_tick > 8*4) { // Reparar setas
+  if (g_playerdead_sub_tick > 8*8) { // Reparar setas
 
     if (g_mushroom_mend.track_tick == 5) { // Fin del la animacion
 
@@ -179,7 +189,7 @@ void PlayerDead_Subroutine() {
       Mushroom_t *mush_ptr;
 
       for (uint8_t i = 0; i < kTileSize.x && !affected; i++) {
-        for (int j = kTileSize.y - 2; j >= 0 && !affected; j--) {
+        for (int j = kTileSize.y - 2; j > 0 && !affected; j--) {
           mush_ptr = &kMushroom_registry[i][j];
 
           if (
@@ -189,6 +199,8 @@ void PlayerDead_Subroutine() {
 
             g_mushroom_mend.track_tick = 0;
             g_mushroom_mend.position = mush_ptr->body.position;
+
+            Score(5);
 
             mush_ptr->health = 4;
             mush_ptr->poisoned = false;
@@ -205,7 +217,6 @@ void PlayerDead_Subroutine() {
         g_mushroom_mend.position = {-8, -8};
 
         ClearCentipedes();
-        SpreadCentipedes((g_game.current_player->rounds - 1) % 12);
         
         TakeLife();
 
@@ -214,14 +225,17 @@ void PlayerDead_Subroutine() {
         g_game.current_player->body.track = g_assets.player;
         g_game.current_player->body.track_tick = 0;
 
-        if (g_game.state = kGameState_MultiPlayer) {
+        if (g_game.state == kGameState_MultiPlayer) {
 
           SwitchToPlayer(!g_game.current_player_n);
+          g_game.current_player->active = false;
           g_game.tick = 0;
 
         } else {
           g_game.current_player->active = true;
         }
+
+        SpreadCentipedes(g_game.current_player->rounds % 12);
 
         g_playerdead_sub_tick = 0;
       }
@@ -231,7 +245,6 @@ void PlayerDead_Subroutine() {
       if (g_playerdead_sub_tick % 2 == 0)
         g_mushroom_mend.track_tick++;
     }
-
 
   }
 

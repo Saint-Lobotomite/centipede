@@ -31,6 +31,7 @@ void Destruct(Centipede_t *self);
 void Dead(Centipede_t *self);
 
 void UpdateTrack(Centipede_t *self);
+void UpdateSpeed(Centipede_t *self);
 
 // Hace que other sea la cabeza de self, actualizando propiedades
 void LinkTo(Centipede_t *self, Centipede_t *other);

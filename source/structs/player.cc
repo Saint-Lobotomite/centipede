@@ -118,6 +118,29 @@ void Shoot(Player_t *self) {
 }
 
 
+void GenerateField(Player_t *self) {
+	uint8_t *word;
+	uint8_t selector;
+	uint32_t index;
+
+	uint8_t col, row = 0;
+
+	for (uint8_t c = 0; c < 46; c++) {
+		col = rand() % kTileSize.x; // Elejimos COLUMNA aleatoria por cada hilera
+
+		index = row * 30 + col;
+
+		word = &self->field[index/8];
+
+		selector = 1 << (index%8);
+
+		(*word) |= selector;
+
+		row++;
+		if (row >= 30) row = 0; // Ultima hilera es el espacio jugable del jugador
+	}
+}
+
 
 void SaveField(Player_t *self) {
 	uint8_t j, i; // Centinelas
@@ -139,7 +162,10 @@ void SaveField(Player_t *self) {
 	for (j = 1; j < kTileSize.y - 1; j++) {
 		for (i = 0; i < kTileSize.x; i++) {
 
-			if (kMushroom_registry[i][j].active) { // Necesariamente existe
+			if (
+				kMushroom_registry[i][j].active 
+				&& kMushroom_registry[i][j].health <= 4
+			) { // Necesariamente existe
 				index = (j-1) * 30 + i;
 
 				word = &self->field[index/8];

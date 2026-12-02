@@ -63,6 +63,37 @@ void LoadAssets() {
     }
   }
 
+  // Spider
+  Track_t *spider_track = &g_assets.spider;
+  length = 8;
+  spider_track->length = length;
+  for (i = 0; i < length; i++) {
+    FromFile(&spider_track->frame[i], "../../assets/sprites/spider.png",
+      { i * 16, 0 }, { 16, 8 }
+    );
+  }
+
+  // Flea
+  Track_t *flea_track = &g_assets.flea;
+  length = 4;
+  flea_track->length = length;
+  for (i = 0; i < length; i++) {
+    FromFile(&flea_track->frame[i], "../../assets/sprites/flea.png",
+      { i * 9, 0 }, { 9, 8 }
+    );
+  }
+
+  // Scorpion
+  Track_t *scorpion_track = &g_assets.scorpion;
+  length = 4;
+  scorpion_track->length = length;
+  for (i = 0; i < length; i++) {
+    FromFile(&scorpion_track->frame[i], "../../assets/sprites/scorpion.png",
+      { i * 16, 0 }, { 16, 8 }
+    );
+  }
+
+
   // Mushroom
   Track_t *mush_track = &g_assets.mushroom[0];
   Track_t *pmush_track = &g_assets.mushroom[1];

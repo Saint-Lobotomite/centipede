@@ -9,6 +9,7 @@
 #include "../structs/mushroom.hh"
 
 uint8_t kBlack_RGBA[4] = {0, 0, 0, 0};
+//uint8_t kDebug_RGBA[4] = {0, 150, 150, 0};
 
 void RenderStep() {
   uint8_t i, j; // Centinelas
@@ -19,8 +20,10 @@ void RenderStep() {
     for (i = 0; i < kTileSize.x; i++) {
       mush_ptr = &kMushroom_registry[i][j];
 
-      if (mush_ptr->active) 
+      if (mush_ptr->active) {
         Draw(&mush_ptr->body);
+      }
+        
     }
   } 
 
@@ -29,7 +32,8 @@ void RenderStep() {
   for (i = 0; i < kCentipede_registry_capacity; i++) {
     centi_ptr = &kCentipede_registry[i];
 
-    if (centi_ptr->active) Draw(&centi_ptr->body);
+    if (centi_ptr->active) 
+      Draw(&centi_ptr->body);
   }
 
 
@@ -50,8 +54,9 @@ void RenderStep() {
   for (i = 0; i < kTileSize.x; i++) {
     mush_ptr = &kMushroom_registry[i][0];
 
-    if (mush_ptr->active) 
+    if (mush_ptr->active) {
       Draw(&mush_ptr->body);
+    }
   }
 
   Draw(&g_mushroom_mend);

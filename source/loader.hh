@@ -35,9 +35,13 @@ struct Assets_t {
   Track_t text;
 
   Track_t player;
-  Track_t centipede[16];
   Track_t mushroom[2];
-  
+
+  Track_t centipede[16];
+  Track_t spider;
+  Track_t flea;
+  Track_t scorpion;
+
   Track_t explosion;
   Track_t player_explosion;
 };

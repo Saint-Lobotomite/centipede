@@ -4,9 +4,10 @@
 #include <stdlib.h>
 
 #include "../loader.hh"
+#include "../score.hh"
 
 uint8_t g_lower_mushroom_c = 0;
-Mushroom_t kMushroom_registry[32][30] = {{}};
+Mushroom_t kMushroom_registry[30][32] = {{}};
 
 bool IsValidMushroom(uint8_t x, uint8_t y) {
   return (
@@ -72,7 +73,7 @@ void Damage(Mushroom_t *self) {
 
     if (self->health == 0) {
       Destruct(self);
-      // TODO Dar puntos
+      Score(1);
     } else {
       self->body.track_tick = 4 - self->health;
     }

@@ -38,7 +38,7 @@ int esat::main(int argc, char **argv) {
 	PutNumber(g_highestscore, 12, 0);
 
 	PutNumber(0, 0, 0);
-	PutNumber(0, 26, 0);
+	PutNumber(0, kTileSize.x-6, 0);
 
 
 	g_mushroom_mend.position = Vector2_t{-8, -8};

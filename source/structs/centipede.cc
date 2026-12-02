@@ -3,8 +3,10 @@
 #include "centipede.hh"
 
 #include "../loader.hh"
+#include "../score.hh"
 #include "../collision-handler.hh"
 #include "mushroom.hh"
+
 
 Centipede_t kCentipede_registry[kCentipede_registry_capacity] = {};
 
@@ -32,14 +34,23 @@ void Destruct(Centipede_t *self) {
 void Dead(Centipede_t *self) {
 	self->dying = true;
 
-	if (self->heading)
+	if (self->heading) {
+		Score(10);
+
 		self->heading->tailing = nullptr;
+
+		UpdateSpeed(self->heading);
+
+	} else {
+		Score(100);
+	}
 	
 	self->heading = nullptr;
 
 	if (self->tailing) {
 		self->tailing->heading = nullptr;
 		UpdateTrack(self->tailing);
+		UpdateSpeed(self->tailing);
 	}
 
 	self->tailing = nullptr;
@@ -50,6 +61,13 @@ void Dead(Centipede_t *self) {
 	Mushroom_t *mush;
 	Vector2_t pos = Sum(self->body.position, { self->hdir*5 + 4, 0 });
 	Construct(&mush, pos.x /8, pos.y /8);
+}
+
+void UpdateSpeed(Centipede_t *self) {
+	if (self->heading == self->tailing) { // nullptr
+		self->body.position.y = int(ceil(.25 * self->body.position.y) * 4);
+		self->speed = 4;
+	}
 }
 
 void UpdateTrack(Centipede_t *self) {
@@ -237,8 +255,8 @@ void SpreadCentipedes(uint8_t heads) {
 		centi->hdir = rand() % 2 == 0? -1 : 1;
 
 		centi->body.position = {
-			(rand() % kTileSize.x) * 8 + centi->hdir * 4,
-			4
+			(1 + rand() % (kTileSize.x-2)) * 8,
+			0
 		};
 
 		centi->speed = 4;

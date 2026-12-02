@@ -8,6 +8,7 @@ int clamp(int x, int lower, int upper);
 int sign(int x);
 int pow(int base, int exp);
 int log(unsigned int n, unsigned int base = 2);
+int ceil(float v);
 
 // abs ya esta definido en windows.h y alguna otra libreria, esat incluye algunas y crea conflictos
 //int abs(int x);
@@ -33,5 +34,6 @@ Vector2_t Div(Vector2_t v, int n);
 Vector2_t Neg(Vector2_t v);
 
 void Print(Vector2_t v);
+
 
 #endif // CIRNO_PERFECT_MATH_HH

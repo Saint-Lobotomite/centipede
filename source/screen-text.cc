@@ -38,7 +38,7 @@ void PutText(const char *txt, uint8_t x, uint8_t y) {
   }
 }
 
-void PutNumber(unsigned int n, uint8_t x, uint8_t y) {
+void PutNumber(uint32_t n, uint8_t x, uint8_t y) {
   n = clamp(n, 0, 999999);
   
   char txt[7] = {0};

@@ -12,7 +12,7 @@ struct Player_t {
 
   uint8_t lives = 0;
   
-  uint8_t score = 0;
+  uint32_t score = 0;
   uint8_t rounds = 0;
   
   bool shot_active = false;
@@ -40,6 +40,7 @@ void Shoot(Player_t *self);
 
 void Dead(Player_t *self);
 
+void GenerateField(Player_t *self);
 
 void SaveField(Player_t *self);
 void LoadField(Player_t *self);

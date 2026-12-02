@@ -1,10 +1,9 @@
 #include "score.hh"
 
-#include "cirno.hh"
 #include "screen-text.hh"
 #include "game.hh"
 
-unsigned int g_highestscore = 16543;
+uint32_t g_highestscore = 16543;
 
 ScoreboardEntry_t g_scoreboard[8] = {
   {"ejd", 16543},
@@ -19,7 +18,7 @@ ScoreboardEntry_t g_scoreboard[8] = {
 
 void PlaceInScoreboard(ScoreboardEntry_t entry) {
   ScoreboardEntry_t *placed;
-  unsigned int aux = 0;
+  uint32_t aux = 0;
   char caux = ' ';
 
   for (uint8_t i = 0; i < 8; i++) {
@@ -48,9 +47,9 @@ void PlaceInScoreboard(ScoreboardEntry_t entry) {
   g_highestscore = g_scoreboard[0].score;
 }
 
-void Score(unsigned int n) {
+void Score(uint32_t n) {
   if (g_game.current_player_n != 2) {
-    uint8_t old = g_game.current_player->score;
+    uint32_t old = g_game.current_player->score;
 
     g_game.current_player->score += n;
 

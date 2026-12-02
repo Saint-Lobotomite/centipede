@@ -17,7 +17,7 @@ struct Mushroom_t {
 //const Vector2_t kMushroom_registry_size = {32, 30}; 
 
 extern uint8_t g_lower_mushroom_c; // Flea
-extern Mushroom_t kMushroom_registry[32][30];
+extern Mushroom_t kMushroom_registry[30][32];
 
 bool IsValidMushroom(uint8_t x, uint8_t y);
 Mushroom_t* GetMushroom(int x, int y);

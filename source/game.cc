@@ -42,7 +42,6 @@ void PutCredits() {
 }
 
 void SwitchToPlayer(uint8_t i) {
-
 	SaveField(g_game.current_player); // El loading esta en update.cc
 	ClearMushrooms();
 
@@ -61,14 +60,22 @@ void SwitchToPlayer(uint8_t i) {
 
 
 void UpdateLivesCounter() {
-
+	int i;
 	if (g_game.current_player_n == 0) {
-		for (int i = 0; i < g_game.current_player->lives; i++) {
+		for (i = 0; i < 6; i++) {
+			Destruct(&kMushroom_registry[6+i][0]);
+		}
+
+		for (i = 0; i < g_game.current_player->lives; i++) {
 			PutChar('P', 6+i, 0);
 		}
 	} else if (g_game.current_player_n == 1) {
-		for (int i = 5; i >= (6 - g_game.current_player->lives); i--) {
-			PutChar('P', 20+i, 0);
+		for (i = 0; i < 6; i++) {
+			Destruct(&kMushroom_registry[kTileSize.x-12+i][0]);
+		}
+
+		for (i = 5; i >= (6 - g_game.current_player->lives); i--) {
+			PutChar('P', kTileSize.x-12+i, 0);
 		}
 	}
 
@@ -77,7 +84,7 @@ void UpdateLivesCounter() {
 void TakeLife() {
 	if (g_game.current_player_n != 2) {
 		g_game.current_player->lives = 
-			clamp(g_game.current_player->lives--, 0, 6);
+			clamp(g_game.current_player->lives-1, 0, 6);
 
 		UpdateLivesCounter();
 	}
@@ -86,7 +93,7 @@ void TakeLife() {
 void GiveLife() {
 	if (g_game.current_player_n != 2) {
 		g_game.current_player->lives = 
-			clamp(g_game.current_player->lives++, 0, 6);
+			clamp(g_game.current_player->lives+1, 0, 6);
 
 		UpdateLivesCounter();
 	}

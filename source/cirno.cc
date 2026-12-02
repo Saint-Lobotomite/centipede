@@ -30,6 +30,10 @@ int log(unsigned int n, unsigned int base) {
   return c;
 }
 
+int ceil(float v) {
+  return int(v+.5);
+}
+
 
 bool isZero(Vector2_t v) {
   return v.x == 0 && v.y == 0;
