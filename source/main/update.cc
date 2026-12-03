@@ -29,6 +29,27 @@ void UpdateStep() {
 }
 
 
+void Start_GameOver_Routine() {
+  g_game.current_player->active = false;
+  ClearCentipedes();
+
+	PutText("1 coin 1 play", 8, 12);
+
+	if (g_game.state == kGameState_MultiPlayer) {
+		if (g_game.current_player_n) {
+			PutText("player 2", 11, 14);
+		} else {
+			PutText("player 1", 11, 14);
+		}
+	}
+
+	PutText("game over", 12, 15);
+
+	PutText("great score", 10, 17);
+	PutText("enter your initials", 6, 18);
+}
+
+
 void Start_Menu_Routine() {
   g_playerdead_sub_tick = 0;
   g_game.state = kGameState_SinglePlayer;
@@ -112,10 +133,14 @@ void Game_Routine() {
   if (g_game.tick <= 150) { // Anuncia el jugador
 
     if (g_game.tick == 1) {
-      if (g_game.current_player_n == 0)
-        PutText("start player 1", 8, 15);
-      else
-        PutText("start player 2", 8, 15);
+      if (g_game.state == kGameState_MultiPlayer) {
+        if (g_game.current_player_n == 0)
+          PutText("start player 1", 8, 15);
+        else
+          PutText("start player 2", 8, 15);
+      } else {
+				g_game.tick = 149;
+			}
     }
     
     if (g_game.tick == 150) { // 2.5 segs

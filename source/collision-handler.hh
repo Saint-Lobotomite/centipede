@@ -15,6 +15,10 @@ bool BoundaryClamp(Vector2_t *pos, Vector2_t size = { 8, 8 });
 
 Vector2_t AABBOverlap(Body_t *A, Body_t *B);
 bool IsOverlapping(Body_t *A, Body_t *B);
+bool IsOverlapping(
+  Vector2_t pA, Vector2_t sA,
+  Vector2_t pB, Vector2_t sB
+);
 
 bool IsMushroomBlocked(Player_t *A);
 

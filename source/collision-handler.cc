@@ -46,6 +46,18 @@ Vector2_t AABBOverlap(Body_t *A, Body_t *B) {
   };
 }
 
+bool IsOverlapping(
+  Vector2_t pA, Vector2_t sA,
+  Vector2_t pB, Vector2_t sB
+) {
+  return (
+    min(pA.x + sA.x, pB.x + sB.x) 
+    - max(pA.x, pB.x) > 0
+    && min(pA.y + sA.y, pB.y + sB.y) 
+    - max(pA.y, pB.y) > 0
+  );
+}
+
 bool IsOverlapping(Body_t *A, Body_t *B) {
   Vector2_t sA = GetCurrentMask(A)->size;
   Vector2_t sB = GetCurrentMask(B)->size;
@@ -82,7 +94,13 @@ bool ShotCollide(Player_t *A, Centipede_t *B) {
 }
 
 bool Collide(Player_t *A, Centipede_t *B) {
-	if (IsOverlapping(&A->body, &B->body)) {
+	if (IsOverlapping(
+    Sum(A->body.position, {0, 2}), // Evitamos que colisione la lengüita
+    {8, 8},
+
+    B->body.position,
+    {8, 8}
+  )) {
 
 		Dead(A);
 		Destruct(B);

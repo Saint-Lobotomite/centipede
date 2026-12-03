@@ -8,8 +8,9 @@
 
 unsigned int g_tick = 0;
 
-Body_t g_mushroom_mend;
+char[4] g_initial_input = {0,0,0,0};
 
+Body_t g_mushroom_mend;
 
 Game_t g_game = {
 	kGameState_SinglePlayer,

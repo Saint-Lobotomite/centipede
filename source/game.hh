@@ -29,6 +29,8 @@ const Vector2_t kPlayableBounds = {
 extern unsigned int g_tick; // Tick del programa
 extern Body_t g_mushroom_mend; // Efecto
 
+extern char[4] g_initial_input;
+
 struct Game_t {
 	GameState state;
 
