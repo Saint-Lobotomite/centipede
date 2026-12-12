@@ -8,17 +8,29 @@
 char GetCharIndex(char c) {
   if (c == 'C') return 36;
   if (c == 'P') return 37;
-  c -= 48;
-  if (0 <= c && c <= 9) return c;
-  c -= 48;
-  if (0 <= c && c <= 25) return 9 + c;
+  if ('0' <= c && c <= '9') return c - '0';         // 0-9 -> 0-9
+  if ('a' <= c && c <= 'z') return 10 + (c - 'a');  // a-z -> 10-35
 
   return -1; // No existe
 }
 
-void PutChar(char c, uint8_t x, uint8_t y) {
+// 0-25: a-z | 26-35: 0-9 | otro: espacio
+char InitialInputMap(char n) {
+  if (0 <= n && n <= 25)
+    return 'a' + n;
+  else {
+    if (26 <= n && n <= 35) {
+      n -= 26;
+      return '0' + n;
+    } else {
+      return ' ';
+    }
+  }
+}
+
+void PutChar(char c, uint8_t x, uint8_t y, bool force) {
   c = GetCharIndex(c);
-  if (c > -1 && IsValidMushroom(x, y)) {
+  if ((c > -1 || force) && IsValidMushroom(x, y)) {
     Mushroom_t *mush = &kMushroom_registry[x][y];
     
     mush->active = true;
@@ -26,8 +38,12 @@ void PutChar(char c, uint8_t x, uint8_t y) {
 
     mush->body.position = { x*8, y*8 };
 
-    mush->body.track = g_assets.text;
-    mush->body.track_tick = c;
+    if (c == -1) {
+      mush->active = false;
+    } else {
+      mush->body.track = g_assets.text;
+      mush->body.track_tick = c;
+    }
   }
 }
 

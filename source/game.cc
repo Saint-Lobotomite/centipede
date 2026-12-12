@@ -8,14 +8,15 @@
 
 unsigned int g_tick = 0;
 
-char[4] g_initial_input = {0,0,0,0};
+char g_initial_input[3] = {0}; // no son caracteres
+uint8_t g_current_initial_input = 0;
 
 Body_t g_mushroom_mend;
 
 Game_t g_game = {
-	kGameState_SinglePlayer,
-
+	kGameState_Menu,
 	false,
+	false, // paused, nunca usado?
 	0, // tick
 	0, // credits
 	0, // cplayer
@@ -42,6 +43,19 @@ void PutCredits() {
 	}
 }
 
+
+bool ShouldSwitchPlayers() {
+	if (g_game.multiplayer) {
+		if (g_game.current_player_n == 0) {
+			return kPlayer_registry[1].lives > 0;
+		} else {
+			return kPlayer_registry[0].lives > 0;
+		}
+	} else {
+		return false;
+	}
+}
+
 void SwitchToPlayer(uint8_t i) {
 	SaveField(g_game.current_player); // El loading esta en update.cc
 	ClearMushrooms();
@@ -62,12 +76,18 @@ void SwitchToPlayer(uint8_t i) {
 
 void UpdateLivesCounter() {
 	int i;
+
+	// 0 vidas = muerto. El contador muestra las de reserva (vidas - 1),
+	// igual que la recreativa: con 0 iconos todavia estas jugando la ultima
+	int spare = (g_game.current_player->lives > 0)
+		? g_game.current_player->lives - 1 : 0;
+
 	if (g_game.current_player_n == 0) {
 		for (i = 0; i < 6; i++) {
 			Destruct(&kMushroom_registry[6+i][0]);
 		}
 
-		for (i = 0; i < g_game.current_player->lives; i++) {
+		for (i = 0; i < spare; i++) {
 			PutChar('P', 6+i, 0);
 		}
 	} else if (g_game.current_player_n == 1) {
@@ -75,7 +95,7 @@ void UpdateLivesCounter() {
 			Destruct(&kMushroom_registry[kTileSize.x-12+i][0]);
 		}
 
-		for (i = 5; i >= (6 - g_game.current_player->lives); i--) {
+		for (i = 5; i >= (6 - spare); i--) {
 			PutChar('P', kTileSize.x-12+i, 0);
 		}
 	}
@@ -85,7 +105,7 @@ void UpdateLivesCounter() {
 void TakeLife() {
 	if (g_game.current_player_n != 2) {
 		g_game.current_player->lives = 
-			clamp(g_game.current_player->lives-1, 0, 6);
+			clamp(g_game.current_player->lives-1, 0, 7); // 7 = 6 de reserva + la actual
 
 		UpdateLivesCounter();
 	}
@@ -94,7 +114,7 @@ void TakeLife() {
 void GiveLife() {
 	if (g_game.current_player_n != 2) {
 		g_game.current_player->lives = 
-			clamp(g_game.current_player->lives+1, 0, 6);
+			clamp(g_game.current_player->lives+1, 0, 7); // 7 = 6 de reserva + la actual
 
 		UpdateLivesCounter();
 	}

@@ -10,6 +10,8 @@
 
 Centipede_t kCentipede_registry[kCentipede_registry_capacity] = {};
 
+int g_centipede_spawner_tick = -1; // Locked
+uint8_t g_centipede_spawner_c = 0;
 
 void Construct(Centipede_t **self) {
   for (uint8_t i = 0; i < kCentipede_registry_capacity; i++) {
@@ -38,9 +40,6 @@ void Dead(Centipede_t *self) {
 		Score(10);
 
 		self->heading->tailing = nullptr;
-
-		UpdateSpeed(self->heading);
-
 	} else {
 		Score(100);
 	}
@@ -49,8 +48,6 @@ void Dead(Centipede_t *self) {
 
 	if (self->tailing) {
 		self->tailing->heading = nullptr;
-		UpdateTrack(self->tailing);
-		UpdateSpeed(self->tailing);
 	}
 
 	self->tailing = nullptr;
@@ -64,8 +61,15 @@ void Dead(Centipede_t *self) {
 }
 
 void UpdateSpeed(Centipede_t *self) {
-	if (self->heading == self->tailing) { // nullptr
-		self->body.position.y = int(ceil(.25 * self->body.position.y) * 4);
+	bool last_one = true;
+
+	for (uint8_t i = 0; i < kCentipede_registry_capacity && last_one; i++) {
+		if (&kCentipede_registry[i] != self && kCentipede_registry[i].active == true) {
+			last_one = false;
+		}
+	}
+
+	if (last_one) {
 		self->speed = 4;
 	}
 }
@@ -142,6 +146,12 @@ void Tick(Centipede_t *self) {
 		if (self->body.position.y % 8 == 4) {
 			self->hdir = -self->hdir;
 			UpdateTrack(self);
+
+			UpdateSpeed(self); // Miramos si es la ultima
+
+			if (self->body.position.y == (kPlayableBounds.y -4)) { // Centipede toca fondo
+				if (g_centipede_spawner_tick == -1) g_centipede_spawner_tick = 192;
+			}
 		}
 
 	}
@@ -187,7 +197,8 @@ bool IsCreatureAhead(Centipede_t *self) {
 
 		if (
 			other != self 
-			&& other->active 
+			&& other->active
+			&& !other->dying
 			&& other->body.position.y == self->body.position.y
 		) {
 
@@ -210,10 +221,16 @@ void ClearCentipedes() {
 	}
 }
 
-void SpreadCentipedes(uint8_t heads) {
+void SpreadCentipedes(uint8_t rounds) {
 	ClearCentipedes();
 
-	heads = clamp(heads, 0, 12);
+	uint8_t r = rounds % 24;
+
+	uint8_t length = (r == 23) ? 12 : 12 - (r + 1) / 2;
+	uint8_t heads = kCentipede_registry_capacity - length; // Cabezas sueltas
+
+	bool fast = (r % 2 == 0) || g_game.current_player->score >= 40000;
+	uint8_t body_speed = fast ? 4 : 2;
 
 	Centipede_t *centi;
 	Centipede_t *past = nullptr;
@@ -228,7 +245,7 @@ void SpreadCentipedes(uint8_t heads) {
 		centi = &kCentipede_registry[i];
 		Construct(&centi);
 
-		centi->speed = 2; // Temp
+		centi->speed = body_speed;
 
 		centi->body.position = {
 			(15 - roll) * 8,

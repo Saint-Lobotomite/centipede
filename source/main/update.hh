@@ -8,6 +8,8 @@ void UpdateAutoPlay();
 
 void UpdateCritters();
 
+void Start_GameOver_Routine();
+void GameOver_Routine();
 
 void Start_Menu_Routine();
 void Menu_Routine();

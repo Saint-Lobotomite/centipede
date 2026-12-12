@@ -6,8 +6,9 @@
 #include "structs/player.hh"
 
 enum GameState {
-	kGameState_SinglePlayer,
-	kGameState_MultiPlayer
+	kGameState_Menu,
+	kGameState_Game,
+	kGameState_GameOver
 };
 
 const uint8_t kTargetFps = 60;
@@ -29,10 +30,12 @@ const Vector2_t kPlayableBounds = {
 extern unsigned int g_tick; // Tick del programa
 extern Body_t g_mushroom_mend; // Efecto
 
-extern char[4] g_initial_input;
+extern char g_initial_input[3];
+extern uint8_t g_current_initial_input;
 
 struct Game_t {
-	GameState state;
+	GameState state = kGameState_Menu;
+	bool multiplayer = false;
 
 	bool paused = false;
 
@@ -47,6 +50,7 @@ struct Game_t {
 extern Game_t g_game;
 
 
+
 void PutMenu();
 void PutCredits();
 
@@ -55,6 +59,7 @@ void UpdateLivesCounter();
 void TakeLife();
 void GiveLife();
 
+bool ShouldSwitchPlayers();
 void SwitchToPlayer(uint8_t i);
 
 

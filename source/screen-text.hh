@@ -3,7 +3,9 @@
 
 #include "cirno.hh"
 
-void PutChar(char c, uint8_t x, uint8_t y);
+char InitialInputMap(char n);
+
+void PutChar(char c, uint8_t x, uint8_t y, bool force = false);
 
 
 void PutText(const char *txt, uint8_t x, uint8_t y);

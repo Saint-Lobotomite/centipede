@@ -16,43 +16,134 @@
 
 
 void UpdateStep() {
-  g_tick++;
-  g_game.tick++;
+  g_tick++; g_game.tick++;
 
   if (esat::IsKeyDown('C')) g_game.credits++;
   //if (esat::IsKeyDown('K')) g_current_palette = (g_current_palette+1) % 14;
 
-  if (g_game.current_player_n == 2)
-    Menu_Routine();
-  else
-    Game_Routine();
+ 	switch (g_game.state) {
+		case kGameState_Menu:			Menu_Routine();     break;
+    case kGameState_GameOver:	GameOver_Routine();	break;
+    default:									Game_Routine();     break;
+  }
 }
 
 
+// Estado de la pantalla de game over
+bool g_gameover_initials = false; // true: hay que pedir las iniciales
+uint32_t g_gameover_tick = 0;
+
+// Cuando acaba el game over del jugador actual (con o sin iniciales)
+void Finish_GameOver() {
+	if (g_game.multiplayer) {
+		if (kPlayer_registry[0].lives == 0 
+			&& kPlayer_registry[1].lives == 0) {
+			Start_Menu_Routine();
+		} else { // La partida continua para el siguiente jugador
+
+			g_game.state = kGameState_Game;
+
+			SwitchToPlayer(!g_game.current_player_n);
+
+			g_game.current_player->active = false;
+
+			SpreadCentipedes(g_game.current_player->rounds);
+
+			g_game.tick = 0; // Para que anuncie el siguiente jugador
+
+		}
+	} else {
+		Start_Menu_Routine(); // Si estamos en GameOver y solo hay un jugador, la partida se acaba
+	}
+}
+
 void Start_GameOver_Routine() {
+	g_game.state = kGameState_GameOver;
+	
   g_game.current_player->active = false;
   ClearCentipedes();
 
 	PutText("1 coin 1 play", 8, 12);
 
-	if (g_game.state == kGameState_MultiPlayer) {
-		if (g_game.current_player_n) {
-			PutText("player 2", 11, 14);
-		} else {
-			PutText("player 1", 11, 14);
-		}
+	if (g_game.current_player_n) {
+		PutText("player 2", 11, 14);
+	} else {
+		PutText("player 1", 11, 14);
 	}
 
 	PutText("game over", 12, 15);
 
-	PutText("great score", 10, 17);
-	PutText("enter your initials", 6, 18);
+	g_gameover_tick = 0;
+
+	// Solo se piden iniciales si la puntuacion entra en el marcador
+	g_gameover_initials = 
+		g_game.current_player->score > g_scoreboard[7].score;
+
+	if (g_gameover_initials) {
+		PutText("great score", 10, 17);
+		PutText("enter your initials", 6, 18);
+
+		g_current_initial_input = 0;
+		g_initial_input[0] = 0;
+		g_initial_input[1] = 36; // espacio
+		g_initial_input[2] = 36;
+
+		PutChar('a', 12, 20);
+	}
+}
+
+void GameOver_Routine() {
+	if (!g_gameover_initials) { 
+		// Sin marcador: solo el mensaje durante 4 segundos, como la recreativa
+		g_gameover_tick++;
+
+		if (g_gameover_tick >= 4 * 60) Finish_GameOver();
+
+		return;
+	}
+
+	char* slot = &(g_initial_input[g_current_initial_input]);
+
+	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Up)) {
+		(*slot) = (*slot)+1;
+		if (*slot > 36) *slot = 0;
+
+		PutChar(InitialInputMap(*slot), 12 + g_current_initial_input, 20, true);
+	}
+
+	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Down)) {
+		(*slot) = (*slot)-1;
+		if (*slot < 0) *slot = 36;
+
+		PutChar(InitialInputMap(*slot), 12 + g_current_initial_input, 20, true);
+	}
+
+	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter)) {
+		g_current_initial_input++;
+
+		if (g_current_initial_input > 2) { // Fin
+
+			ScoreboardEntry_t entry = {};
+
+			entry.score = g_game.current_player->score;
+			for (uint8_t i = 0; i < 3; i++) {
+				entry.name[i] = InitialInputMap(g_initial_input[i]);
+			}
+
+			PlaceInScoreboard(entry);
+
+			Finish_GameOver();
+		}
+	}
 }
 
 
 void Start_Menu_Routine() {
+	g_centipede_spawner_tick = -1;
+	g_centipede_spawner_c = 0;
   g_playerdead_sub_tick = 0;
-  g_game.state = kGameState_SinglePlayer;
+  g_game.multiplayer = false;
+	g_game.state = kGameState_Menu;
 
   ClearCentipedes();
   ClearMushrooms();
@@ -64,7 +155,7 @@ void Start_Menu_Routine() {
   GenerateField(g_game.current_player);
   LoadField(g_game.current_player);
 
-  SpreadCentipedes(g_game.current_player->rounds % 12);
+  SpreadCentipedes(g_game.current_player->rounds);
 
   g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
@@ -100,6 +191,8 @@ void Menu_Routine() {
 
 void Start_Game_Routine(bool multiplayer) {
   // Por si acaso
+	g_centipede_spawner_tick = -1;
+	g_centipede_spawner_c = 0;
   g_playerdead_sub_tick = 0;
   g_mushroom_mend.position = {-8, -8};
   g_mushroom_mend.track_tick = 5;
@@ -110,8 +203,9 @@ void Start_Game_Routine(bool multiplayer) {
   kPlayer_registry[0] = {};
   kPlayer_registry[1] = {};
 
-  kPlayer_registry[0].lives = 2;
-  kPlayer_registry[1].lives = 2;
+  // 0 vidas = muerto. 3 vidas: el contador muestra 2 de reserva
+  kPlayer_registry[0].lives = 3;
+  kPlayer_registry[1].lives = 3;
 
 	SwitchToPlayer(0); // jugador 1
 
@@ -124,8 +218,8 @@ void Start_Game_Routine(bool multiplayer) {
 
   g_game.tick = 0;
 
-  g_game.state = 
-    multiplayer? kGameState_MultiPlayer : kGameState_SinglePlayer;
+  g_game.multiplayer = multiplayer;
+	g_game.state = kGameState_Game;
 }
 
 
@@ -133,11 +227,13 @@ void Game_Routine() {
   if (g_game.tick <= 150) { // Anuncia el jugador
 
     if (g_game.tick == 1) {
-      if (g_game.state == kGameState_MultiPlayer) {
-        if (g_game.current_player_n == 0)
-          PutText("start player 1", 8, 15);
-        else
-          PutText("start player 2", 8, 15);
+      if (g_game.multiplayer) {
+
+				if (g_game.current_player_n == 0) {
+					PutText("start player 1", 8, 15);
+				} else {
+					PutText("start player 2", 8, 15);
+				}
       } else {
 				g_game.tick = 149;
 			}
@@ -179,6 +275,9 @@ void World_Subroutine() {
   }
 
   if (centi_dead) {
+		g_centipede_spawner_tick = -1;
+		g_centipede_spawner_c = 0;
+
     g_world_sub_tick--;
     
     if (g_world_sub_tick == 0) {
@@ -186,11 +285,32 @@ void World_Subroutine() {
 
       g_game.current_player->rounds++;
 
-      SpreadCentipedes(g_game.current_player->rounds % 12);
+      SpreadCentipedes(g_game.current_player->rounds);
 
       g_current_palette = (g_current_palette+1) % 14;
     }
-  };
+  } else {
+		if (g_centipede_spawner_tick >= 0) {
+			g_centipede_spawner_tick--;
+
+			if (g_centipede_spawner_tick == 0 ) {
+
+				g_centipede_spawner_tick = 192 - (++g_centipede_spawner_c * 8);
+				g_centipede_spawner_c = min(g_centipede_spawner_c, 11);
+
+				Centipede_t *buddy;
+				Construct(&buddy);
+
+				if (buddy) {
+					buddy->speed = 4;
+					buddy->hdir = 1;
+					buddy->body.position = {0, kPlayableBounds.x - 8};
+				}
+
+			}
+
+		}
+	}
 
   UpdateCritters();
 
@@ -242,27 +362,34 @@ void PlayerDead_Subroutine() {
         g_mushroom_mend.position = {-8, -8};
 
         ClearCentipedes();
+
+				g_game.current_player->dying = false;
+
+				g_game.current_player->body.track = g_assets.player;
+				g_game.current_player->body.track_tick = 0;
         
-        TakeLife();
+				g_playerdead_sub_tick = 0;
 
-        g_game.current_player->dying = false;
+				g_centipede_spawner_tick = -1;
+				g_centipede_spawner_c = 0;
 
-        g_game.current_player->body.track = g_assets.player;
-        g_game.current_player->body.track_tick = 0;
+				TakeLife(); // No hace nada con el jugador del menu (el 3)
 
-        if (g_game.state == kGameState_MultiPlayer) {
+				if (g_game.current_player_n != 2 && g_game.current_player->lives == 0) {
+					Start_GameOver_Routine(); // 0 vidas = muelto
+				} else {
+					if (ShouldSwitchPlayers()) {
 
-          SwitchToPlayer(!g_game.current_player_n);
-          g_game.current_player->active = false;
-          g_game.tick = 0;
+						SwitchToPlayer(!g_game.current_player_n);
+						g_game.current_player->active = false;
+						g_game.tick = 0;
 
-        } else {
-          g_game.current_player->active = true;
-        }
+					} else {
+						g_game.current_player->active = true;
+					}
 
-        SpreadCentipedes(g_game.current_player->rounds % 12);
-
-        g_playerdead_sub_tick = 0;
+					SpreadCentipedes(g_game.current_player->rounds);
+				}
       }
 
 
@@ -310,7 +437,7 @@ void UpdateCritters() {
 
 
 void UpdateInput() {
-  if (esat::IsKeyDown(' ')) Shoot(g_game.current_player);
+  if (esat::IsKeyPressed(' ')) Shoot(g_game.current_player);
   
   // Delta del jugador
 }

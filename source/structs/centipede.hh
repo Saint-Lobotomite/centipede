@@ -48,7 +48,11 @@ bool IsCreatureAhead(Centipede_t *self);
 
 void ClearCentipedes();
 
-void SpreadCentipedes(uint8_t heads = 0);
+// Crea el ciempies de la ronda indicada (0 = primera)
+// Calcula la longitud, las cabezas sueltas y la velocidad segun la ronda
+void SpreadCentipedes(uint8_t rounds = 0);
 
+extern int g_centipede_spawner_tick; // Spawner de cabezas cuando una llega al limite
+extern uint8_t g_centipede_spawner_c;
 
 #endif // CENTIPEDE_HH
