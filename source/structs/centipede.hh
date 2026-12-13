@@ -13,7 +13,7 @@ struct Centipede_t {
   char hdir = 1;
   char vdir = 1;
   
-  unsigned int lifetime = 0;
+  uint32_t lifetime = 0;
 
   Centipede_t *heading; // La parte de adelante
   Centipede_t *tailing; // La parte de atras
@@ -25,7 +25,7 @@ struct Centipede_t {
 const uint8_t kCentipede_registry_capacity = 12;
 extern Centipede_t kCentipede_registry[kCentipede_registry_capacity];
 
-void Construct(Centipede_t **self); // preguntar a fede si podemos hacer una funcion que pase una referencia
+void Construct(Centipede_t **self);
 void Destruct(Centipede_t *self);
 
 void Dead(Centipede_t *self);
