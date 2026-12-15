@@ -55,17 +55,9 @@ void Tick(Player_t *self) {
 	}
 
 	// Update Player
+	// Delta calculado por update.cc
+	Vector2_t start_pos = self->body.position;
 	Vector2_t old_pos;
-
-  Vector2_t new_pos = {
-		(int)esat::MousePositionX(),
-    (int)esat::MousePositionY()
-  };
-	
-  new_pos = Div(new_pos, kPixelScale);
-	
-	new_pos.x -= 3;
-	new_pos.y -= 3;
 
 	double magnitude;
 
@@ -74,8 +66,9 @@ void Tick(Player_t *self) {
   for (int i = kPlayer_speed; i > 0; i--) {
 		old_pos = self->body.position;
 
-		delta[0] = double(new_pos.x - old_pos.x);
-		delta[1] = double(new_pos.y - old_pos.y);
+		// Lo que nos queda por recorrer
+		delta[0] = double(g_game.player_delta.x - (old_pos.x - start_pos.x));
+		delta[1] = double(g_game.player_delta.y - (old_pos.y - start_pos.y));
 
     if (delta[0] == 0 && delta[1] == 0) { i = 0; }
     else {
@@ -96,7 +89,10 @@ void Tick(Player_t *self) {
 				self->body.position.y = old_pos.y;
 
 			self->body.position.x = clamp(self->body.position.x, 0, kWindowSize.x - 8);
-			self->body.position.y = clamp(self->body.position.y + 2, kPlayableBounds.x, kPlayableBounds.y) - 2;
+			self->body.position.y = clamp(self->body.position.y + 2, 
+				g_game.state == kGameState_Menu ? kAttractBounds.x : kPlayableBounds.x, 
+				g_game.state == kGameState_Menu ? kAttractBounds.y : kPlayableBounds.y
+			) - 2;
     }
 	}
 

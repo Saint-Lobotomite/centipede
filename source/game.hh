@@ -26,6 +26,11 @@ const Vector2_t kPlayableBounds = {
 	(kTileSize.y - 5) *8,
 	(kTileSize.y - 1) *8
 };
+const Vector2_t kAttractBounds = {
+	(kTileSize.y - 6) *8,
+	(kTileSize.y - 2) *8
+};
+
 
 extern unsigned int g_tick; // Tick del programa
 extern Body_t g_mushroom_mend; // Efecto
@@ -45,6 +50,8 @@ struct Game_t {
 
 	uint8_t current_player_n = 0;
 	Player_t *current_player = nullptr;
+
+	Vector2_t player_delta = {0, 0};
 };
 
 extern Game_t g_game;

@@ -457,14 +457,40 @@ void UpdateCritters() {
 
 }
 
-
+// Input del juego
 void UpdateInput() {
   if (esat::IsKeyPressed(' ')) Shoot(g_game.current_player);
   
-  // Delta del jugador
+  Vector2_t mouse = Div(
+    { (int)esat::MousePositionX(), (int)esat::MousePositionY() },
+    kPixelScale
+  );
+
+  // Ajustado para que el mouse este en el centro del jugador
+  mouse.x -= 3;
+  mouse.y -= 3;
+
+  g_game.player_delta = Sub(mouse, g_game.current_player->body.position);
 }
 
 // Autoplay del menu
 void UpdateAutoPlay() {
+  static char hdir = 1;
+  static char vdir = 1;
+
   Shoot(g_game.current_player);
+
+  Vector2_t pos = g_game.current_player->body.position;
+
+  if (pos.x <= 20) hdir = 1;
+  else if (pos.x >= kWindowSize.x - 28) hdir = -1;
+
+  if (pos.y <= kAttractBounds.x - 2) vdir = 1;
+  else if (pos.y >= kAttractBounds.y - 2) vdir = -1;
+
+  // El jugador se para por 128f y continua por 128f
+  if (g_game.tick & 0x80)
+    g_game.player_delta = {0, 0};
+  else
+    g_game.player_delta = {hdir, vdir};
 }
