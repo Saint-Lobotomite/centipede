@@ -15,6 +15,12 @@
 #include "../structs/player.hh"
 
 
+// Reinicia o inicializa la araña
+static void ResetSpider() {
+  Spider_t *spider;
+  Construct(&spider);
+}
+
 void UpdateStep() {
   g_tick++; g_game.tick++;
 
@@ -48,6 +54,7 @@ void Finish_GameOver() {
 			g_game.current_player->active = false;
 
 			SpreadCentipedes(g_game.current_player->rounds);
+			ResetSpider();
 
 			g_game.tick = 0; // Para que anuncie el siguiente jugador
 
@@ -156,6 +163,7 @@ void Start_Menu_Routine() {
   LoadField(g_game.current_player);
 
   SpreadCentipedes(g_game.current_player->rounds);
+  ResetSpider();
 
   g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
@@ -213,6 +221,7 @@ void Start_Game_Routine(bool multiplayer) {
   GenerateField(&kPlayer_registry[1]);
 
   SpreadCentipedes(0);
+  ResetSpider();
 
   g_game.current_player->active = false;
 
@@ -362,6 +371,7 @@ void PlayerDead_Subroutine() {
         g_mushroom_mend.position = {-8, -8};
 
         ClearCentipedes();
+        ResetSpider();
 
 				g_game.current_player->dying = false;
 
@@ -422,7 +432,7 @@ void UpdateCritters() {
         ShotCollide(g_game.current_player, centi_ptr);
 
       if (!centi_ptr->dying)
-      Collide(g_game.current_player, centi_ptr);
+        Collide(g_game.current_player, centi_ptr);
 
       if (g_game.tick % 2 == 0
         && !centi_ptr->tailing)
@@ -431,7 +441,19 @@ void UpdateCritters() {
   }
 
 
+  if (kSpider_registry.active) {
+    if (!kSpider_registry.dying) {
+      if (g_game.current_player->shot_active)
+        ShotCollide(g_game.current_player, &kSpider_registry);
 
+      if (!kSpider_registry.dying)
+        Collide(g_game.current_player, &kSpider_registry);
+    }
+
+    // Collide puede haberla destruido (ha matado al jugador)
+    if (kSpider_registry.active)
+      Tick(&kSpider_registry);
+  }
 
 }
 

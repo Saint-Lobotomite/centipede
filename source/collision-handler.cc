@@ -93,7 +93,38 @@ bool ShotCollide(Player_t *A, Centipede_t *B) {
 	return false;
 }
 
+bool ShotCollide(Player_t *A, Spider_t *B) {
+	if (IsOverlapping(&A->shot, &B->body)) {
+
+		Dead(B);
+
+		A->shot_active = false;
+		UpdateTrack(A);
+
+		return true;
+	}
+	return false;
+}
+
+
 bool Collide(Player_t *A, Centipede_t *B) {
+	if (IsOverlapping(
+    Sum(A->body.position, {0, 2}), // Evitamos que colisione la lengüita
+    {8, 8},
+
+    B->body.position,
+    {8, 8}
+  )) {
+
+		Dead(A);
+		Destruct(B);
+
+		return true;
+	}
+	return false;
+}
+
+bool Collide(Player_t *A, Spider_t *B) {
 	if (IsOverlapping(
     Sum(A->body.position, {0, 2}), // Evitamos que colisione la lengüita
     {8, 8},

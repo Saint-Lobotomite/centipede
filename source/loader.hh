@@ -42,6 +42,8 @@ struct Assets_t {
   Track_t flea;
   Track_t scorpion;
 
+  Track_t score;
+
   Track_t explosion;
   Track_t player_explosion;
 };

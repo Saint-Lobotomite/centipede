@@ -112,6 +112,16 @@ void LoadAssets() {
     );
   }
 
+  // Score text
+  Track_t *score_track = &g_assets.score;
+  length = 3;
+  score_track->length = length;
+  for (i = 0; i < length; i++) {
+    FromFile(&score_track->frame[i], "../../assets/sprites/score.png",
+      { i * 16, 0 }, { 16, 8 }
+    );
+  }
+
   // Explosion
   Track_t *expl_track = &g_assets.explosion;
   length = 6;

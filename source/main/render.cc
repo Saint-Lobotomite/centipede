@@ -7,6 +7,7 @@
 #include "../structs/body.hh"
 #include "../structs/centipede.hh"
 #include "../structs/mushroom.hh"
+#include "../structs/spider.hh"
 
 uint8_t kBlack_RGBA[4] = {0, 0, 0, 0};
 //uint8_t kDebug_RGBA[4] = {0, 150, 150, 0};
@@ -35,6 +36,10 @@ void RenderStep() {
     if (centi_ptr->active) 
       Draw(&centi_ptr->body);
   }
+
+  // Spider
+  if (kSpider_registry.active)
+    Draw(&kSpider_registry.body);
 
 
   // Player
