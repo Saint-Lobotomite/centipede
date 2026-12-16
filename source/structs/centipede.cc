@@ -221,12 +221,19 @@ void ClearCentipedes() {
 	}
 }
 
+// Longitud del ciempies principal en una ronda (ciclo de 24 rondas)
+uint8_t CentipedeLength(uint8_t rounds) {
+	uint8_t r = rounds % 24;
+
+	return (r == 23) ? 12 : 12 - (r + 1) / 2;
+}
+
 void SpreadCentipedes(uint8_t rounds) {
 	ClearCentipedes();
 
 	uint8_t r = rounds % 24;
 
-	uint8_t length = (r == 23) ? 12 : 12 - (r + 1) / 2;
+	uint8_t length = CentipedeLength(rounds);
 	uint8_t heads = kCentipede_registry_capacity - length; // Cabezas sueltas
 
 	bool fast = (r % 2 == 0) || g_game.current_player->score >= 40000;

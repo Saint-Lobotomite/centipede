@@ -11,8 +11,10 @@
 #include "../score.hh"
 
 #include "../structs/mushroom.hh"
-#include "../structs/centipede.hh"
 #include "../structs/player.hh"
+#include "../structs/centipede.hh"
+#include "../structs/spider.hh"
+#include "../structs/flea.hh"
 
 
 // Reinicia o inicializa la araña
@@ -20,6 +22,7 @@ static void ResetSpider() {
   Spider_t *spider;
   Construct(&spider);
 }
+
 
 void UpdateStep() {
   g_tick++; g_game.tick++;
@@ -55,6 +58,7 @@ void Finish_GameOver() {
 
 			SpreadCentipedes(g_game.current_player->rounds);
 			ResetSpider();
+			Destruct(&kFlea_registry);
 
 			g_game.tick = 0; // Para que anuncie el siguiente jugador
 
@@ -164,6 +168,7 @@ void Start_Menu_Routine() {
 
   SpreadCentipedes(g_game.current_player->rounds);
   ResetSpider();
+  Destruct(&kFlea_registry);
 
   g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
@@ -211,7 +216,6 @@ void Start_Game_Routine(bool multiplayer) {
   kPlayer_registry[0] = {};
   kPlayer_registry[1] = {};
 
-  // 0 vidas = muerto. 3 vidas: el contador muestra 2 de reserva
   kPlayer_registry[0].lives = 3;
   kPlayer_registry[1].lives = 3;
 
@@ -222,6 +226,7 @@ void Start_Game_Routine(bool multiplayer) {
 
   SpreadCentipedes(0);
   ResetSpider();
+  Destruct(&kFlea_registry);
 
   g_game.current_player->active = false;
 
@@ -326,7 +331,7 @@ void World_Subroutine() {
 }
 
 // Lo que pasa cuando el jugador esta muerto
-// Cambia el jugador
+// y cambia el jugador
 unsigned int g_playerdead_sub_tick = 0;
 void PlayerDead_Subroutine() {
   if (g_playerdead_sub_tick < 8*4)
@@ -372,6 +377,7 @@ void PlayerDead_Subroutine() {
 
         ClearCentipedes();
         ResetSpider();
+        Destruct(&kFlea_registry);
 
 				g_game.current_player->dying = false;
 
@@ -440,7 +446,7 @@ void UpdateCritters() {
     }
   }
 
-
+  // Spider
   if (kSpider_registry.active) {
     if (!kSpider_registry.dying) {
       if (g_game.current_player->shot_active)
@@ -455,6 +461,25 @@ void UpdateCritters() {
       Tick(&kSpider_registry);
   }
 
+  // Flea: aparece cuando hay pocas setas abajo
+  if (FleaCanSpawn()) {
+    Flea_t *flea;
+    Construct(&flea);
+  }
+
+  if (kFlea_registry.active) {
+    if (!kFlea_registry.dying) {
+      if (g_game.current_player->shot_active)
+        ShotCollide(g_game.current_player, &kFlea_registry);
+
+      if (!kFlea_registry.dying)
+        Collide(g_game.current_player, &kFlea_registry);
+    }
+
+    // Collide puede haberla destruido (ha matado al jugador)
+    if (kFlea_registry.active)
+      Tick(&kFlea_registry);
+  }
 }
 
 // Input del juego

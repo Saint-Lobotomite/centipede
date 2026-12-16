@@ -6,7 +6,12 @@
 #include "../loader.hh"
 #include "../score.hh"
 
+// Hileras de abajo que cuentan para la flea
+const uint8_t kLower_rows = 12;
+
+// Hileras de abajo
 uint8_t g_lower_mushroom_c = 0;
+
 Mushroom_t kMushroom_registry[30][32] = {{}};
 
 bool IsValidMushroom(uint8_t x, uint8_t y) {
@@ -44,7 +49,7 @@ void Construct(Mushroom_t **self, uint8_t x, uint8_t y) {
     
     UpdateTrack(*self);
 
-    if (y >= kTileSize.y - 18)
+    if (y >= kTileSize.y - kLower_rows)
       g_lower_mushroom_c++;
   } else {
     (*self) = nullptr;
@@ -53,7 +58,12 @@ void Construct(Mushroom_t **self, uint8_t x, uint8_t y) {
 
 void Destruct(Mushroom_t *self) {
   if (self->active) {
-    if (self->body.position.y / 8 >= kTileSize.y - 18)
+    // El texto de la pantalla tambien son setas (health 5) pero no se cuentan
+    if (
+      self->health <= 4
+      && self->body.position.y / 8 >= kTileSize.y - kLower_rows
+      && g_lower_mushroom_c > 0
+    )
         g_lower_mushroom_c--;
   
     self->active = false;

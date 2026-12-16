@@ -7,6 +7,7 @@
 #include "structs/player.hh"
 #include "structs/centipede.hh"
 #include "structs/spider.hh"
+#include "structs/flea.hh"
 
 
 bool BoundaryCheck(Vector2_t pos, Vector2_t size = { 8, 8 });
@@ -25,7 +26,10 @@ bool IsMushroomBlocked(Player_t *A);
 
 bool ShotCollide(Player_t *A, Centipede_t *B);
 bool ShotCollide(Player_t *A, Spider_t *B);
+bool ShotCollide(Player_t *A, Flea_t *B);
+
 bool Collide(Player_t *A, Centipede_t *B);
 bool Collide(Player_t *A, Spider_t *B);
+bool Collide(Player_t *A, Flea_t *B);
 
 #endif // COLLISION_HANDLER_HH
