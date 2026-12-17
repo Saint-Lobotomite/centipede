@@ -9,6 +9,7 @@
 #include "../structs/mushroom.hh"
 #include "../structs/spider.hh"
 #include "../structs/flea.hh"
+#include "../structs/scorpion.hh"
 
 uint8_t kBlack_RGBA[4] = {0, 0, 0, 0};
 //uint8_t kDebug_RGBA[4] = {0, 150, 150, 0};
@@ -46,6 +47,9 @@ void RenderStep() {
   if (kFlea_registry.active)
     Draw(&kFlea_registry.body);
 
+  // Scorpion
+  if (kScorpion_registry.active)
+    Draw(&kScorpion_registry.body);
 
   // Player
 	if (g_game.current_player != nullptr) {

@@ -15,6 +15,7 @@
 #include "../structs/centipede.hh"
 #include "../structs/spider.hh"
 #include "../structs/flea.hh"
+#include "../structs/scorpion.hh"
 
 
 // Reinicia o inicializa la araña
@@ -461,7 +462,7 @@ void UpdateCritters() {
       Tick(&kSpider_registry);
   }
 
-  // Flea: aparece cuando hay pocas setas abajo
+  // Flea
   if (FleaCanSpawn()) {
     Flea_t *flea;
     Construct(&flea);
@@ -479,6 +480,27 @@ void UpdateCritters() {
     // Collide puede haberla destruido (ha matado al jugador)
     if (kFlea_registry.active)
       Tick(&kFlea_registry);
+  }
+
+
+  // Scorpion
+  if (FleaCanSpawn()) {
+    Scorpion_t *scorp;
+    Construct(&scorp);
+  }
+
+  if (kScorpion_registry.active) {
+    if (!kScorpion_registry.dying) {
+      if (g_game.current_player->shot_active)
+        ShotCollide(g_game.current_player, &kScorpion_registry);
+
+      if (!kScorpion_registry.dying)
+        Collide(g_game.current_player, &kScorpion_registry);
+    }
+
+    // Collide puede haberla destruido (ha matado al jugador)
+    if (kScorpion_registry.active)
+      Tick(&kScorpion_registry);
   }
 }
 

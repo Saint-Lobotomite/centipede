@@ -131,9 +131,9 @@ void Tick(Spider_t *self) {
 
     animate = (self->lifetime % 4 == 0); // Las patas cambian cada 4 ticks
 
-    // Ha cruzado la pantalla y salido por el otro lado: se reinicia
+    // Ha cruzado la pantalla y salido por el otro lado
     if (self->body.position.x < -16 || self->body.position.x > kWindowSize.x) {
-      Construct(&self);
+      Construct(&self); // Respawn
       animate = false;
     }
   }

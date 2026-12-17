@@ -74,11 +74,12 @@ void Tick(Flea_t *self) {
     
     Move(&self->body, {0, self->speed});
 
-    // Cada 4 ticks, 1 de cada 4 veces: deja una seta justo detras (encima) suyo
+    // Check cada 4 ticks, 1/4%
     if (g_game.tick % 4 == 0 && rand() % 4 == 0) {
+      
       Vector2_t pos = Div(Sub(self->body.position, {0, 4}), 8);
       
-      // No en la hilera del marcador (0) ni en la del jugador (ultima), ahi una seta no podria destruirse
+      // No en la hilera del marcador ni en la del jugador (bottom)
       if (pos.y >= 1 && pos.y < kTileSize.y - 1) {
         Mushroom_t *mush; Construct(&mush, pos.x, pos.y); // No hace nada si ya hay una
       }
@@ -87,6 +88,6 @@ void Tick(Flea_t *self) {
     if (self->body.position.y > kPlayableBounds.y - 4) // Sale por abajo
       Destruct(self);
     else
-      if (g_game.tick % 4 == 0) Tick(&self->body); // Las patas cambian cada 4 ticks
+      if (g_game.tick % 4 == 0) Tick(&self->body); // Tick de anim cada 4f
   }
 }

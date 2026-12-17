@@ -30,6 +30,8 @@ void UpdateTrack(Mushroom_t *self);
 
 void Damage(Mushroom_t *self);
 
+void Poison(Mushroom_t *self);
+
 void ClearMushrooms();
 void SpreadMushrooms();
 
