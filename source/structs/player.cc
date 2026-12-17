@@ -12,6 +12,7 @@
 #include "../collision-handler.hh"
 #include "mushroom.hh"
 #include "centipede.hh"
+#include "scorpion.hh"
 
 
 Player_t kPlayer_registry[3] = {};
@@ -23,6 +24,8 @@ void Dead(Player_t *self) {
 
 	self->body.track_tick = 0;
 	self->body.track = g_assets.player_explosion;
+
+	Destruct(&kScorpion_registry); // Si, el scorpion desaparece al morir el jugador
 }
 
 void UpdateTrack(Player_t *self) {

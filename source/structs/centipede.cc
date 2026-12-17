@@ -175,11 +175,25 @@ bool IsEdgeAhead(Centipede_t *self) {
 bool IsMushroomAhead(Centipede_t *self) {
 	Vector2_t pos = self->body.position;
 	pos.x += (self->hdir < 0) ? -5 : 12;
-	
-	return (
-		GetMushroom(pos) 
-		|| GetMushroom(self->body.position)
-	);
+
+	Mushroom_t *mush = GetMushroom(pos);
+
+	if (mush) {
+
+		if (mush->poisoned) self->poisoned = true;
+		return true;
+
+	} else {
+
+		mush = GetMushroom(self->body.position);
+		
+		if (mush) {
+			if (mush->poisoned) self->poisoned = true;
+			return true;
+		} else
+			return false;
+			
+	}
 }
 
 bool IsCreatureAhead(Centipede_t *self) {
@@ -214,6 +228,8 @@ bool IsCreatureAhead(Centipede_t *self) {
 
 	return ret;
 }
+
+
 
 void ClearCentipedes() {
 	for (uint8_t i = 0; i < kCentipede_registry_capacity; i++) {

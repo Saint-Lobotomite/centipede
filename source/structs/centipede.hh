@@ -52,7 +52,7 @@ void ClearCentipedes();
 void SpreadCentipedes(uint8_t rounds = 0);
 
 // Longitud del centipedes principal en esa ronda
-uint8_t CentipedeLength(uint8_t rounds);
+uint8_t CentipedeLength(uint8_t rounds = 0);
 
 extern int g_centipede_spawner_tick; // Spawner de cabezas cuando una llega al limite
 extern uint8_t g_centipede_spawner_c; // Cantidad de veces que se ha spawneado una cabeza del spawner. Usado para reducir el cooldown por spawn

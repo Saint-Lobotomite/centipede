@@ -60,6 +60,7 @@ void Finish_GameOver() {
 			SpreadCentipedes(g_game.current_player->rounds);
 			ResetSpider();
 			Destruct(&kFlea_registry);
+      Destruct(&kScorpion_registry);
 
 			g_game.tick = 0; // Para que anuncie el siguiente jugador
 
@@ -170,6 +171,7 @@ void Start_Menu_Routine() {
   SpreadCentipedes(g_game.current_player->rounds);
   ResetSpider();
   Destruct(&kFlea_registry);
+  Destruct(&kScorpion_registry);
 
   g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
@@ -228,6 +230,7 @@ void Start_Game_Routine(bool multiplayer) {
   SpreadCentipedes(0);
   ResetSpider();
   Destruct(&kFlea_registry);
+  Destruct(&kScorpion_registry);
 
   g_game.current_player->active = false;
 
@@ -379,6 +382,7 @@ void PlayerDead_Subroutine() {
         ClearCentipedes();
         ResetSpider();
         Destruct(&kFlea_registry);
+        Destruct(&kScorpion_registry);
 
 				g_game.current_player->dying = false;
 
@@ -484,7 +488,7 @@ void UpdateCritters() {
 
 
   // Scorpion
-  if (FleaCanSpawn()) {
+  if (ScorpionCanSpawn()) {
     Scorpion_t *scorp;
     Construct(&scorp);
   }
@@ -493,9 +497,6 @@ void UpdateCritters() {
     if (!kScorpion_registry.dying) {
       if (g_game.current_player->shot_active)
         ShotCollide(g_game.current_player, &kScorpion_registry);
-
-      if (!kScorpion_registry.dying)
-        Collide(g_game.current_player, &kScorpion_registry);
     }
 
     // Collide puede haberla destruido (ha matado al jugador)

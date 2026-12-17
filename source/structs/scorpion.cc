@@ -1,7 +1,9 @@
 #include "scorpion.hh"
 
 #include "../score.hh"
+#include "../game.hh"
 
+#include "centipede.hh"
 #include "flea.hh"
 #include "mushroom.hh"
 
@@ -10,6 +12,8 @@ Scorpion_t kScorpion_registry = {};
 bool ScorpionCanSpawn() {
   return (
     !kFlea_registry.active && !kScorpion_registry.active
+
+    && CentipedeLength(g_game.current_player->rounds) < 11
     && g_game.tick % 256 == 0
     && rand() % 4 == 0
   );
@@ -38,7 +42,7 @@ void Construct(Scorpion_t **self) {
 
   (*self)->body.position = {
     -8 + (kWindowSize.x + 8) *roll,
-    ( 2 + (rand() % 14) ) * 8 // Hileras 2 a 17 (0 siendo top)
+    ( 2 + (rand() % 16) ) * 8 // Hileras 2 a 17 (0 siendo top)
   };
 }
 
@@ -63,7 +67,7 @@ void Tick(Scorpion_t *self) {
     else if (g_game.tick % 2) Tick(&self->body);
   } else {
 
-    Move(&self->body, {0, self->speed * self->hdir});
+    Move(&self->body, {self->speed * self->hdir, 0});
 
     Mushroom_t *mush = GetMushroom(self->body.position);
     if (mush) Poison(mush);

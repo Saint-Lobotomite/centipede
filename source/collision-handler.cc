@@ -123,8 +123,7 @@ bool ShotCollide(Player_t *A, Flea_t *B) {
 bool ShotCollide(Player_t *A, Scorpion_t *B) {
   if (IsOverlapping(&A->shot, &B->body)) {
 
-    if (B->speed == 4) Dead(B);
-    else B->speed = 4;
+		Dead(B);
 
 		A->shot_active = false;
 		UpdateTrack(A);
@@ -186,6 +185,7 @@ bool Collide(Player_t *A, Flea_t *B) {
 	return false;
 }
 
+/* El scorpion no puede matar al jugador porque nunca llegará a tocarlo
 bool Collide(Player_t *A, Scorpion_t *B) {
 	if (IsOverlapping(
     Sum(A->body.position, {0, 2}), // Evitamos que colisione la lengüita
@@ -202,3 +202,4 @@ bool Collide(Player_t *A, Scorpion_t *B) {
 	}
 	return false;
 }
+  */
