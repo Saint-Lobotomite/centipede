@@ -7,6 +7,8 @@
 
 extern uint8_t g_current_palette = 0;
 
+SoLoud::Soloud g_audio;
+
 Assets_t g_assets = {};
 
 void LoadAssets() {
@@ -14,6 +16,8 @@ void LoadAssets() {
   uint8_t length;
 
   g_assets.palette = esat::SpriteFromFile("../../assets/sprites/palette.png");
+
+  // ------------------------------------- TRACKS
 
   // Screen Text
   Track_t *text_track = &g_assets.text;
@@ -141,6 +145,26 @@ void LoadAssets() {
       { i * 16, 0 }, { 16, 8 }
     );
   }
+
+
+
+  // ------------------------------------- SOUNDS
+
+  g_assets.sound_bonus.load("../../assets/sounds/bonus_life.wav");
+  g_assets.sound_shot.load("../../assets/sounds/shot.wav");
+
+  g_assets.sound_explosion.load("../../assets/sounds/explosion.wav");
+  g_assets.sound_mend.load("../../assets/sounds/mend.wav");
+  g_assets.sound_mend.setLooping(true);
+  g_assets.sound_death.load("../../assets/sounds/player_death.wav");
+  
+  g_assets.sound_feet.load("../../assets/sounds/feet.wav");
+  g_assets.sound_flea.load("../../assets/sounds/flea.wav");
+
+  g_assets.sound_spider.load("../../assets/sounds/spider.wav");
+  g_assets.sound_spider.setLooping(true);
+  g_assets.sound_scorpion.load("../../assets/sounds/scorpion.wav");
+  g_assets.sound_scorpion.setLooping(true);
 }
 
 void ReadPalette(uint8_t i, uint8_t out_RGBA[4]) {

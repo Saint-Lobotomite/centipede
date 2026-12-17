@@ -5,6 +5,9 @@
 #include "structs/mask.hh"
 #include "structs/track.hh"
 
+#include <esat_extra/soloud/soloud.h>
+#include <esat_extra/soloud/soloud_wav.h>
+
 extern uint8_t g_current_palette;
 
 enum CentipedeTrackDirection {
@@ -29,8 +32,12 @@ const int kCentipedeSheetInfo[8][3] = {
   { 8, 1, 4 } // U
 };
 
+extern SoLoud::Soloud g_audio;
+
 struct Assets_t {
   esat::SpriteHandle palette;
+
+  // Tracks
 
   Track_t text;
 
@@ -46,6 +53,20 @@ struct Assets_t {
 
   Track_t explosion;
   Track_t player_explosion;
+
+  // Sounds
+
+  SoLoud::Wav sound_bonus;
+  SoLoud::Wav sound_shot;
+
+  SoLoud::Wav sound_explosion;
+  SoLoud::Wav sound_mend; // Bucle de 10 frames: la reparacion de setas
+  SoLoud::Wav sound_death;
+  
+  SoLoud::Wav sound_feet;
+  SoLoud::Wav sound_flea;
+  SoLoud::Wav sound_spider;
+  SoLoud::Wav sound_scorpion;
 };
 
 extern Assets_t g_assets;

@@ -36,6 +36,8 @@ bool FleaCanSpawn() {
 }
 
 void Construct(Flea_t **self) {
+  Destruct(&kFlea_registry);
+
   (*self) = &kFlea_registry;
   (**self) = {};
 
@@ -49,16 +51,24 @@ void Construct(Flea_t **self) {
     (rand() % kTileSize.x) * 8,
     0 
   };
+
+  g_audio.play(g_assets.sound_flea);
 }
 
 void Destruct(Flea_t *self) {
   self->active = false;
+
+  // Por si acaso
+  g_audio.stopAudioSource(g_assets.sound_flea);
 }
 
 void Dead(Flea_t *self) {
   self->dying = true;
   self->body.track = g_assets.explosion;
 	self->body.track_tick = 0;
+
+  g_audio.stopAudioSource(g_assets.sound_flea);
+  g_audio.play(g_assets.sound_explosion);
 
   Score(200);
 }

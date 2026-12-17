@@ -25,6 +25,8 @@ void Dead(Player_t *self) {
 	self->body.track_tick = 0;
 	self->body.track = g_assets.player_explosion;
 
+	g_audio.play(g_assets.sound_death);
+
 	Destruct(&kScorpion_registry); // Si, el scorpion desaparece al morir el jugador
 }
 
@@ -111,6 +113,9 @@ void Shoot(Player_t *self) {
 		);
 		
 		self->shot_active = true;
+
+		g_audio.stopAudioSource(g_assets.sound_shot);
+		g_audio.play(g_assets.sound_shot);
 		
 		UpdateTrack(self);
 	}

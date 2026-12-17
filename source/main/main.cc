@@ -30,6 +30,8 @@ int esat::main(int argc, char **argv) {
 		kWindowSize.y * kPixelScale
 	);
 
+	g_audio.init();
+
 	WindowSetMouseVisibility(true);
 
 	LoadAssets();
@@ -72,6 +74,7 @@ int esat::main(int argc, char **argv) {
     } while(current_time - last_time <= 1000.0 / kTargetFps);
 	}
 
+	g_audio.deinit();
 	esat::WindowDestroy();
 
 	ReleaseAssets();

@@ -19,34 +19,39 @@ const int kSpider_explosion_ticks = 12;
 Spider_t kSpider_registry = {};
 
 void Construct(Spider_t **self) {
+  Destruct(&kSpider_registry);
+  
   (*self) = &kSpider_registry;
   (**self) = {};
-
+  
   (*self)->active = true;
-
+  
   (*self)->speed = (g_game.current_player->score >= 1000) ? 2 : 1;
-
+  
   (*self)->body.track = g_assets.spider;
-
-
+  
+  
   char roll = rand() % 2; // 0 Izquierda, 1 Derecha
-
+  
   (*self)->hdir = -char( // -1 Derecha, 1 Izquierda
     (float(roll) - .5)*2
   );
-
+  
   (*self)->o_hdir = (*self)->hdir;
-
+  
   (*self)->body.position = {
     -16 + (kWindowSize.x + 16) *roll,
     152
   };
-
+  
   (*self)->next_decision = 15 + (rand()% 32); // Entre 15 y 47
 }
 
 void Destruct(Spider_t *self) {
   self->active = false;
+
+  // Por si acaso
+  g_audio.stopAudioSource(g_assets.sound_spider);
 }
 
 
@@ -126,6 +131,8 @@ void Tick(Spider_t *self) {
       Construct(&self); // Respawn
 
   } else if (self->lifetime > 96) { // ~1.6s antes de empezar a moverse
+    if (self->lifetime == 97) g_audio.play(g_assets.sound_spider);
+
     Decide(self);
     Walk(self);
 
@@ -157,6 +164,9 @@ void Dead(Spider_t *self) {
   self->body.track = g_assets.explosion;
   self->body.track_tick = 0;
   self->body.position.x += 4;
+
+  g_audio.stopAudioSource(g_assets.sound_spider);
+  g_audio.play(g_assets.sound_explosion);
 }
 
 

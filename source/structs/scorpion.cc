@@ -20,6 +20,8 @@ bool ScorpionCanSpawn() {
 }
 
 void Construct(Scorpion_t **self) {
+  Destruct(&kScorpion_registry);
+
   (*self) = &kScorpion_registry;
   (**self) = {};
 
@@ -44,11 +46,16 @@ void Construct(Scorpion_t **self) {
     -8 + (kWindowSize.x + 8) *roll,
     ( 2 + (rand() % 16) ) * 8 // Hileras 2 a 17 (0 siendo top)
   };
+
+  g_audio.play(g_assets.sound_scorpion);
 }
 
 
 void Destruct(Scorpion_t *self) {
   self->active = false;
+
+  // Por si acaso
+  g_audio.stopAudioSource(g_assets.sound_scorpion);
 }
 
 void Dead(Scorpion_t *self) {
@@ -57,6 +64,9 @@ void Dead(Scorpion_t *self) {
 	self->body.track_tick = 0;
 
   Score(1000);
+
+  g_audio.stopAudioSource(g_assets.sound_scorpion);
+  g_audio.play(g_assets.sound_explosion);
 }
 
 void Tick(Scorpion_t *self) {

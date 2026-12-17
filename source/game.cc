@@ -117,5 +117,7 @@ void GiveLife() {
 			clamp(g_game.current_player->lives+1, 0, 7); // 7 = 6 de reserva + la actual
 
 		UpdateLivesCounter();
+
+	  g_audio.play(g_assets.sound_bonus);
 	}
 }

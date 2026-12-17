@@ -55,6 +55,8 @@ void Dead(Centipede_t *self) {
 	self->body.track = g_assets.explosion;
 	self->body.track_tick = 0;
 
+	g_audio.play(g_assets.sound_explosion);
+
 	Mushroom_t *mush;
 	Vector2_t pos = Sum(self->body.position, { self->hdir*5 + 4, 0 });
 	Construct(&mush, pos.x /8, pos.y /8);
@@ -112,6 +114,9 @@ void Tick(Centipede_t *self) {
 			if (self->heading) {
 				turning = abs(self->heading->body.position.y - self->body.position.y) >= 8;
 			} else {
+				if (g_audio.countAudioSource(g_assets.sound_feet) == 0) 
+					g_audio.play(g_assets.sound_feet);
+
 				turning = self->body.position.y == 0 
 				|| self->poisoned 
 				|| IsEdgeAhead(self) 

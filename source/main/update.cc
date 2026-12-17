@@ -316,7 +316,7 @@ void World_Subroutine() {
 				g_centipede_spawner_tick = 192 - (++g_centipede_spawner_c * 8);
 				g_centipede_spawner_c = min(g_centipede_spawner_c, 11);
 
-				Centipede_t *buddy;
+				Centipede_t *buddy = nullptr;
 				Construct(&buddy);
 
 				if (buddy) {
@@ -337,6 +337,7 @@ void World_Subroutine() {
 // Lo que pasa cuando el jugador esta muerto
 // y cambia el jugador
 unsigned int g_playerdead_sub_tick = 0;
+static SoLoud::handle g_mend_handle = 0; // Sonido en bucle de la reparacion de setas
 void PlayerDead_Subroutine() {
   if (g_playerdead_sub_tick < 8*4)
     g_game.current_player->body.track_tick = g_playerdead_sub_tick/4;
@@ -371,12 +372,17 @@ void PlayerDead_Subroutine() {
 
             affected = true;
 
+            // Un solo sonido en bucle: las explosiones quedan a 10 frames exactos
+            if (!g_audio.isValidVoiceHandle(g_mend_handle))
+              g_mend_handle = g_audio.play(g_assets.sound_mend);
+
           }
           
         }
       }
 
       if (!affected) { // Respawn
+        g_audio.stop(g_mend_handle);
         g_mushroom_mend.position = {-8, -8};
 
         ClearCentipedes();
