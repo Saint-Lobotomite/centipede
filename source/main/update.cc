@@ -544,6 +544,21 @@ void UpdateAutoPlay() {
   if (pos.y <= kAttractBounds.x - 2) vdir = 1;
   else if (pos.y >= kAttractBounds.y - 2) vdir = -1;
 
+  // Si hay una seta justo delante en algun eje, rebota en ese eje 
+  // (misma comprobacion que hace Tick(Player_t*); primero x y luego en y, con la x nueva)
+  Player_t *player = g_game.current_player;
+
+  player->body.position = { pos.x + hdir, pos.y };
+  bool blocked_x = IsMushroomBlocked(player);
+
+  player->body.position = { blocked_x ? pos.x : pos.x + hdir, pos.y + vdir };
+  bool blocked_y = IsMushroomBlocked(player);
+
+  player->body.position = pos;
+
+  if (blocked_x) hdir = -hdir;
+  if (blocked_y) vdir = -vdir;
+
   // El jugador se para por 128f y continua por 128f
   if (g_game.tick & 0x80)
     g_game.player_delta = {0, 0};

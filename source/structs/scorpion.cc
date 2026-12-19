@@ -84,7 +84,7 @@ void Tick(Scorpion_t *self) {
 
     if (self->body.position.x < -8 || self->body.position.x > kWindowSize.x)
       Destruct(self); // Seppuku
-    else if (g_game.tick % 4) 
+    else if (g_game.tick % 4 == 0) 
       Tick(&self->body);
   }
 }
