@@ -101,7 +101,7 @@ void Start_GameOver_Routine() {
 		g_initial_input[1] = 36; // espacio
 		g_initial_input[2] = 36;
 
-		PutChar('a', 12, 20);
+		PutChar('a', 13, 20);
 	}
 }
 
@@ -121,14 +121,14 @@ void GameOver_Routine() {
 		(*slot) = (*slot)+1;
 		if (*slot > 36) *slot = 0;
 
-		PutChar(InitialInputMap(*slot), 12 + g_current_initial_input, 20, true);
+		PutChar(InitialInputMap(*slot), 13 + g_current_initial_input, 20, true);
 	}
 
 	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Down)) {
 		(*slot) = (*slot)-1;
 		if (*slot < 0) *slot = 36;
 
-		PutChar(InitialInputMap(*slot), 12 + g_current_initial_input, 20, true);
+		PutChar(InitialInputMap(*slot), 13 + g_current_initial_input, 20, true);
 	}
 
 	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter)) {
