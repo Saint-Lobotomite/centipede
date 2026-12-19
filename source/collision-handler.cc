@@ -2,7 +2,6 @@
 
 #include "game.hh"
 #include "structs/mask.hh"
-#include "structs/mushroom.hh"
 
 bool BoundaryCheck(Vector2_t pos, Vector2_t size) {
   return (
@@ -70,13 +69,15 @@ bool IsOverlapping(Body_t *A, Body_t *B) {
   );
 }
 
-bool IsMushroomBlocked(Player_t *A) {
-  return (
-    GetMushroom(A->body.position.x, A->body.position.y + 2)
-		|| GetMushroom(A->body.position.x + 7, A->body.position.y + 2)
-		|| GetMushroom(A->body.position.x, A->body.position.y + 9)
-		|| GetMushroom(A->body.position.x + 7, A->body.position.y + 9)
-  );
+Mushroom_t* IsMushroomBlocked(Player_t *A) {
+  // Devuelve la primera seta que toca alguna de las 4 esquinas, o nullptr
+
+  Mushroom_t *mush = GetMushroom(A->body.position.x, A->body.position.y + 2);
+  if (!mush) mush = GetMushroom(A->body.position.x + 7, A->body.position.y + 2);
+  if (!mush) mush = GetMushroom(A->body.position.x,     A->body.position.y + 9);
+  if (!mush) mush = GetMushroom(A->body.position.x + 7, A->body.position.y + 9);
+
+  return mush;
 }
 
 

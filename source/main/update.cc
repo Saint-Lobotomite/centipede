@@ -163,9 +163,7 @@ void Start_Menu_Routine() {
   ClearCentipedes();
   ClearMushrooms();
 
-  kPlayer_registry[2] = {};
-
-	SwitchToPlayer(2); // 3
+	SwitchToPlayer(2); // Jugador 3
 
   GenerateField(g_game.current_player);
   LoadField(g_game.current_player);
@@ -536,8 +534,8 @@ void UpdateAutoPlay() {
 
   Vector2_t pos = g_game.current_player->body.position;
 
-  if (pos.x <= 20) hdir = 1;
-  else if (pos.x >= kWindowSize.x - 28) hdir = -1;
+  if (pos.x <= 0) hdir = 1;
+  else if (pos.x >= kWindowSize.x - 8) hdir = -1;
 
   if (pos.y <= kAttractBounds.x - 2) vdir = 1;
   else if (pos.y >= kAttractBounds.y - 2) vdir = -1;

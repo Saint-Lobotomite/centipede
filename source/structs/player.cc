@@ -31,11 +31,14 @@ void Dead(Player_t *self) {
 }
 
 void UpdateTrack(Player_t *self) {
-  self->body.track_tick = self->shot_active;
+	if (!self->dying)
+  	self->body.track_tick = self->shot_active;
 }
 
 
 void Tick(Player_t *self) {
+	// Muerte gestionada en PlayerDead_Subroutine
+	
 	// Update Shot
 	if (self->shot_active) {
 		Move(&self->shot, {0, -8});
@@ -78,6 +81,7 @@ void Tick(Player_t *self) {
     if (delta[0] == 0 && delta[1] == 0) { i = 0; }
     else {
 
+			// Delta unitario
       magnitude = sqrt(
 				delta[0] * delta[0]
 				+ delta[1] * delta[1]
@@ -107,21 +111,29 @@ void Reset(Player_t *self) {
 	self->shot_active = false;
 	UpdateTrack(self);
 
+	MoveTo(&self->body, {
+		kWindowSize.x / 2,
+		kWindowSize.y - 16
+	});
+
 	self->active = true;
 }
 
 void Shoot(Player_t *self) {
 	if (!self->shot_active) {
+		
 		self->shot.position = Sum(
 			self->body.position,
 			{ 3, 0 }
 		);
-		
-		Mushroom_t *mush = GetMushroom(self->shot.position); // Miramos si el jugador esta directamente tocando una seta o si esta dentro de una (para evitar softlock ya que no te podrias mover)
+
+		Mushroom_t *mush = IsMushroomBlocked(self); // Miramos si el jugador esta directamente tocando una seta o si esta dentro de una (para evitar softlock ya que no te podrias mover)
+		if (!mush) mush = GetMushroom(self->shot.position);
 
 		if (mush) {
 			Damage(mush);
 		} else {
+
 			self->shot_active = true;
 			UpdateTrack(self);
 		}

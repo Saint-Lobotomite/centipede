@@ -79,8 +79,8 @@ void SwitchToPlayer(uint8_t i) {
 void UpdateLivesCounter() {
 	int i;
 
-	// 0 vidas = muerto. El contador muestra las de reserva (vidas - 1),
-	// igual que la recreativa: con 0 iconos todavia estas jugando la ultima
+	// 0 vidas = muerto. El contador muestra las de reserva (vidas - 1);
+	// con 0 vidas en pantalla todavia estas jugando la ultima
 	int spare = (g_game.current_player->lives > 0)
 		? g_game.current_player->lives - 1 : 0;
 

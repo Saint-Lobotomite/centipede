@@ -48,6 +48,12 @@ int esat::main(int argc, char **argv) {
 	g_mushroom_mend.track_tick = 5;
 
 
+	kPlayer_registry[2] = {}; // Jugador 3
+
+  // Para que puedan aparecer otros enemigos
+  kPlayer_registry[2].score = 10000; 
+  kPlayer_registry[2].rounds = 1;
+
 	Start_Menu_Routine();
 
 	while(

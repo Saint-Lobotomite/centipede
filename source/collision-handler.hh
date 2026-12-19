@@ -9,6 +9,7 @@
 #include "structs/spider.hh"
 #include "structs/flea.hh"
 #include "structs/scorpion.hh"
+#include "structs/mushroom.hh"
 
 
 bool BoundaryCheck(Vector2_t pos, Vector2_t size = { 8, 8 });
@@ -23,7 +24,7 @@ bool IsOverlapping(
   Vector2_t pB, Vector2_t sB
 );
 
-bool IsMushroomBlocked(Player_t *A);
+Mushroom_t* IsMushroomBlocked(Player_t *A);
 
 bool ShotCollide(Player_t *A, Centipede_t *B);
 bool ShotCollide(Player_t *A, Spider_t *B);
