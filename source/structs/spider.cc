@@ -87,7 +87,7 @@ static void Walk(Spider_t *self) {
     self->speed
   ));
 
-  Mushroom_t *mush = GetMushroom(self->body.position);
+  Mushroom_t *mush = GetMushroom(Sum(self->body.position, {4,0}));
   if (mush && mush->health <= 4)
     Destruct(mush);
 

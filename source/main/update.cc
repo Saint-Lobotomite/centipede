@@ -45,6 +45,8 @@ uint32_t g_gameover_tick = 0;
 
 // Cuando acaba el game over del jugador actual (con o sin iniciales)
 void Finish_GameOver() {
+  g_game.current_player->score = 0; // Limpiamos sin actualizar el valor en pantalla
+
 	if (g_game.multiplayer) {
 		if (kPlayer_registry[0].lives == 0 
 			&& kPlayer_registry[1].lives == 0) {
@@ -261,7 +263,7 @@ void Game_Routine() {
       LoadField(g_game.current_player);
       UpdateLivesCounter();
 
-      g_game.current_player->active = true;
+      Reset(g_game.current_player); // active = true
     }
 
   } else { // El resto del comportamiento
@@ -412,7 +414,7 @@ void PlayerDead_Subroutine() {
 						g_game.tick = 0;
 
 					} else {
-						g_game.current_player->active = true;
+						Reset(g_game.current_player); // active = true
 					}
 
 					SpreadCentipedes(g_game.current_player->rounds);

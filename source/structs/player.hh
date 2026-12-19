@@ -34,6 +34,8 @@ extern Player_t kPlayer_registry[3];
 
 void UpdateTrack(Player_t *self);
 
+void Reset(Player_t *self);
+
 void Tick(Player_t *self);
 
 void Shoot(Player_t *self);

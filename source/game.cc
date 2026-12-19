@@ -71,6 +71,8 @@ void SwitchToPlayer(uint8_t i) {
 	g_game.current_player->body.position = {
 		kWindowSize.x / 2, kPlayableBounds.y
 	};
+
+	Score(0); // Actualiza el score. Si en pantalla queda el score de la partida anterior, lo pone a cero otra vez
 }
 
 

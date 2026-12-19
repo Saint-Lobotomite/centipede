@@ -101,23 +101,33 @@ void Tick(Player_t *self) {
     }
 	}
 
-	
+}
+
+void Reset(Player_t *self) {
+	self->shot_active = false;
+	UpdateTrack(self);
+
+	self->active = true;
 }
 
 void Shoot(Player_t *self) {
-	
 	if (!self->shot_active) {
 		self->shot.position = Sum(
 			self->body.position,
-			{ 3, 2 }
+			{ 3, 0 }
 		);
 		
-		self->shot_active = true;
+		Mushroom_t *mush = GetMushroom(self->shot.position); // Miramos si el jugador esta directamente tocando una seta o si esta dentro de una (para evitar softlock ya que no te podrias mover)
+
+		if (mush) {
+			Damage(mush);
+		} else {
+			self->shot_active = true;
+			UpdateTrack(self);
+		}
 
 		g_audio.stopAudioSource(g_assets.sound_shot);
 		g_audio.play(g_assets.sound_shot);
-		
-		UpdateTrack(self);
 	}
 }
 

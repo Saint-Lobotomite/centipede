@@ -58,11 +58,13 @@ void Score(uint32_t n) {
 
     if (g_game.current_player->score > g_highestscore) {
       g_highestscore = g_game.current_player->score;
-      PutNumber(g_highestscore, 12, 0);
+      PutNumber(g_highestscore, 12, 0, true);
     }
 
     PutNumber(g_game.current_player->score, 
-      g_game.current_player_n == 0 ? 0 : 24, 0);
+      g_game.current_player_n == 0 ? 0 : 24, 0,
+      true
+    );
   }
 }
 

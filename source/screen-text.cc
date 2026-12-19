@@ -48,13 +48,13 @@ void PutChar(char c, uint8_t x, uint8_t y, bool force) {
 }
 
 
-void PutText(const char *txt, uint8_t x, uint8_t y) {
+void PutText(const char *txt, uint8_t x, uint8_t y, bool force) {
   for (uint8_t i = 0; txt[i] != '\0'; i++) {
-    PutChar(txt[i], x+i, y);
+    PutChar(txt[i], x+i, y, force);
   }
 }
 
-void PutNumber(uint32_t n, uint8_t x, uint8_t y) {
+void PutNumber(uint32_t n, uint8_t x, uint8_t y, bool force) {
   n = clamp(n, 0, 999999);
   
   char txt[7] = {0};
@@ -65,15 +65,15 @@ void PutNumber(uint32_t n, uint8_t x, uint8_t y) {
     else i = 4;
   }
 
-  PutText(&txt[0], x, y);
+  PutText(&txt[0], x, y, force);
 }
 
-void PutTinyNumber(uint8_t n, uint8_t x, uint8_t y) {
+void PutTinyNumber(uint8_t n, uint8_t x, uint8_t y, bool force) {
   n = clamp(n, 0, 99);
 
   char txt[3] = {'0', '0', 0};
   
   sprintf(txt, "%02d", n);
 
-  PutText(&txt[0], x, y);
+  PutText(&txt[0], x, y, force);
 }
