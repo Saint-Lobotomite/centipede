@@ -91,8 +91,10 @@ void Damage(Mushroom_t *self) {
 }
 
 void Poison(Mushroom_t *self) {
-  self->poisoned = true;
-  UpdateTrack(self);
+  if (self->health < 5) {
+    self->poisoned = true;
+    UpdateTrack(self);
+  }
 }
 
 

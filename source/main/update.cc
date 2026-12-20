@@ -113,43 +113,43 @@ void GameOver_Routine() {
 		g_gameover_tick++;
 
 		if (g_gameover_tick >= 4 * 60) Finish_GameOver();
+	} else {
 
-		return;
-	}
+    char* slot = &(g_initial_input[g_current_initial_input]);
 
-	char* slot = &(g_initial_input[g_current_initial_input]);
+    if (esat::IsSpecialKeyDown(esat::kSpecialKey_Up)) {
+      (*slot) = (*slot)+1;
+      if (*slot > 36) *slot = 0;
 
-	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Up)) {
-		(*slot) = (*slot)+1;
-		if (*slot > 36) *slot = 0;
+      PutChar(InitialInputMap(*slot), 13 + g_current_initial_input, 20, true);
+    }
 
-		PutChar(InitialInputMap(*slot), 13 + g_current_initial_input, 20, true);
-	}
+    if (esat::IsSpecialKeyDown(esat::kSpecialKey_Down)) {
+      (*slot) = (*slot)-1;
+      if (*slot < 0) *slot = 36;
 
-	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Down)) {
-		(*slot) = (*slot)-1;
-		if (*slot < 0) *slot = 36;
+      PutChar(InitialInputMap(*slot), 13 + g_current_initial_input, 20, true);
+    }
 
-		PutChar(InitialInputMap(*slot), 13 + g_current_initial_input, 20, true);
-	}
+    if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter)) {
+      g_current_initial_input++;
 
-	if (esat::IsSpecialKeyDown(esat::kSpecialKey_Enter)) {
-		g_current_initial_input++;
+      if (g_current_initial_input > 2) { // Fin
 
-		if (g_current_initial_input > 2) { // Fin
+        ScoreboardEntry_t entry = {};
 
-			ScoreboardEntry_t entry = {};
+        entry.score = g_game.current_player->score;
+        for (uint8_t i = 0; i < 3; i++) {
+          entry.name[i] = InitialInputMap(g_initial_input[i]);
+        }
 
-			entry.score = g_game.current_player->score;
-			for (uint8_t i = 0; i < 3; i++) {
-				entry.name[i] = InitialInputMap(g_initial_input[i]);
-			}
+        PlaceInScoreboard(entry);
 
-			PlaceInScoreboard(entry);
-
-			Finish_GameOver();
-		}
-	}
+        Finish_GameOver();
+      }
+    }
+    
+  }
 }
 
 
@@ -165,6 +165,8 @@ void Start_Menu_Routine() {
 
 	SwitchToPlayer(2); // Jugador 3
 
+  Reset(g_game.current_player);
+
   GenerateField(g_game.current_player);
   LoadField(g_game.current_player);
 
@@ -172,8 +174,6 @@ void Start_Menu_Routine() {
   ResetSpider();
   Destruct(&kFlea_registry);
   Destruct(&kScorpion_registry);
-
-  g_game.current_player->body.position = {0, (kTileSize.y - 2)*8};
 
   PutMenu();
 
@@ -437,7 +437,6 @@ void UpdateCritters() {
   
   // Centipedes
   Centipede_t *centi_ptr;
-  
 
   for (i = 0; i < kCentipede_registry_capacity; i++) {
     centi_ptr = &kCentipede_registry[i];

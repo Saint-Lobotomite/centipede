@@ -33,6 +33,8 @@ void PutChar(char c, uint8_t x, uint8_t y, bool force) {
   if ((c > -1 || force) && IsValidMushroom(x, y)) {
     Mushroom_t *mush = &kMushroom_registry[x][y];
     
+    Destruct(mush);
+
     mush->active = true;
     mush->health = 5;
 
