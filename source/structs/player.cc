@@ -175,7 +175,7 @@ void SaveField(Player_t *self) {
 	uint8_t selector;
 	uint32_t index;
 
-	// memset: ya me olvidaron estos cabrones
+	// memset: hola
 	for (j = 0; j < kTileSize.y - 2; j++) {
 		for (i = 0; i < kTileSize.x; i++) {
 			index = j * 30 + i;

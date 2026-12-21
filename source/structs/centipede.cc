@@ -82,11 +82,14 @@ void UpdateTrack(Centipede_t *self) {
 	
 	uint8_t track = self->hdir < 0 ? kCentipedeTrack_Left : kCentipedeTrack_Right;
 
-	if (mod > 0) {
+	if (mod > 0) { // No es multiplo de 8: traversando una casilla
 		if (2 < mod && mod < 6 ) { // 3 - 5
 			track = self->vdir > 0 ? kCentipedeTrack_Down : kCentipedeTrack_Up;
 		} else {
-			track += self->vdir > 0 ? 1 : 2;
+			// Añadir 1 convierte Left->DownLeft
+			// Añadir 2 convierte Left->UpLeft
+			// Igual para Right
+			track += self->vdir > 0 ? 1 : 2; 
 		}
 	}
 	
@@ -112,12 +115,13 @@ void Tick(Centipede_t *self) {
 		if (!turning) {
 
 			if (self->heading) {
+				// Si la diferencia de altura entre él y el que sigue es de una casilla o mayor
 				turning = abs(self->heading->body.position.y - self->body.position.y) >= 8;
 			} else {
 				if (g_audio.countAudioSource(g_assets.sound_feet) == 0) 
 					g_audio.play(g_assets.sound_feet);
 
-				turning = self->body.position.y == 0 
+				turning = self->body.position.y == 0 // Para que empieze a bajar en cuanto aparece
 				|| self->poisoned 
 				|| IsEdgeAhead(self) 
 				|| IsMushroomAhead(self)

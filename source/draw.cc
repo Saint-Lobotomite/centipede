@@ -6,10 +6,10 @@
 #include "structs/mask.hh"
 #include "loader.hh"
 
-
+// Sin usar
 static bool ShouldPaint(Mask_t *mask,
   unsigned int x, unsigned y,
-  unsigned char RGBA[4], bool ex_nihilo
+  unsigned char RGBA[4], bool ex_nihilo // Ex nihilo => De la nada => Forzar el dibujado
 ) {
     uint8_t i = ReadPair(mask, x,y);
     if (!i) return false; // No hay pixel
@@ -48,7 +48,7 @@ void Draw(Body_t *self) {
     length = 0;
     color = 0;
 
-		// x == size.x es lo que cierra
+		// x == size.x es lo que cierra -> new_color = 0 y termina de dibujar lo que tenga guardado
 		for (int x = 0; x <= mask->size.x; x++) {
 
       new_color = (x < mask->size.x) ? ReadPair(mask, x,y) : 0; // Evitamos leer un pixel que no existe

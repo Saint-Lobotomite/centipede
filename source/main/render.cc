@@ -62,6 +62,7 @@ void RenderStep() {
 	}
 
 
+  // Escondemos lo que se haya dibujado en el espacio de los headers
   DrawRectangle({0,0}, {kWindowSize.x, 8}, kBlack_RGBA);
 
   // Headers
